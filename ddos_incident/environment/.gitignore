@@ -1,7 +1,0 @@
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-*.egg-info/
-# The W0 baseline is measured live at build and frozen per run, never source.
-src/ddos_flow_mitigation_sandbox/topology/baseline.json

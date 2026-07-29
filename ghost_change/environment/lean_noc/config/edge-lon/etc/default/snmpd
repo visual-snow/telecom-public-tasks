@@ -1,5 +1,0 @@
-# Debian excludes mteTrigger/mteTriggerConf by default, which disables the
-# DisMan monitor directives that generate linkUp/linkDown notifications.
-export MIBS=
-SNMPDRUN=yes
-SNMPDOPTS='-LSwd -Lf /dev/null -u Debian-snmp -g Debian-snmp -I -smux -p /run/snmpd.pid'
