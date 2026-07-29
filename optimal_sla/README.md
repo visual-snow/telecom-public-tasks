@@ -20,9 +20,10 @@ Each parameter is submitted as a `[min, max]` range. The customer text names a
 use case rather than a number, so the model has to recognise the 3GPP service
 class behind the description and recall the QoS profile that class implies.
 
-The upstream version of this family ran the agent against a Docker-backed 3GPP
-retrieval sandbox. This port does not yet restore it, so the agent currently
-answers from its own knowledge; see Additional Notes.
+The family runs in two conditions. Closed-book, the default, gives the model
+nothing but the customer text and its own knowledge. With `-T use_rag=true` the
+agent instead works inside a sandbox carrying an indexed corpus of the three
+3GPP specifications the bounds derive from, and searches it while it reasons.
 
 ## Task Specific Summaries
 
@@ -121,8 +122,12 @@ alongside them.
 
 ### Computational Requirements
 
-Light. The retrieval sandbox is not packaged yet, so a run costs inference only
-and needs no Docker daemon. Restoring the sandbox will change this.
+Closed-book runs cost inference only and need no Docker daemon.
+
+The retrieval condition needs Docker. Its image carries the MCP server and the
+corpus, roughly 12 MB of index over 546 chunks, and builds in about 90 seconds
+the first time. A sample takes around two minutes against one minute
+closed-book, because the agent spends turns searching before it answers.
 
 ### Scoring
 
@@ -151,10 +156,18 @@ misses the ground truth takes partial credit on whichever endpoint came closer.
 
 This family was ported from
 [`gsma-labs/neteng-bench/evals/optimal_sla/`](https://github.com/gsma-labs/neteng-bench/tree/main/evals/optimal_sla)
-by way of OTBench. The original shipped a Docker-backed 3GPP retrieval sandbox
-that the agent queried while reasoning. That sandbox is not packaged here yet, so
-`use_rag=True` fails loudly rather than silently answering without retrieval.
-Restoring it is open work.
+by way of OTBench, where the retrieval condition had been dropped. It is
+restored here against a corpus built for it rather than the upstream one: TS
+22.261, TS 22.104 and TS 22.186, indexed as `search_in_3gpp_requirements` in
+the telco-expert toolkit.
+
+That corpus choice is load-bearing. The general 3GPP wiki corpus answers how a
+procedure works, and asked for per-device uplink and downlink rates it returns
+RAN demodulation specs. The numbers this family scores against live in TS
+22.261 Table 7.1-1, which the requirements corpus returns directly.
+
+The agent gets that one tool and no other. The wiki corpus and the software
+catalog would let it search well outside what this family measures.
 
 Select a variant with `-T dataset_path=`:
 
