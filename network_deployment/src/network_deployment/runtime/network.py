@@ -332,7 +332,25 @@ async def _wait_for_smf() -> bool:
 
 
 async def _wait_for_gnb() -> bool:
-    return await _wait_for_nf("gnb", ["pgrep", "-f", "nr-gnb"])
+    """Wait for the gNB's NGAP association to the AMF, not just its process.
+
+    UERANSIM makes one SCTP attempt to the AMF at startup and does not retry.
+    If the AMF is not yet listening the attempt is refused, the gNB keeps
+    running with a barred cell, and `pgrep` reports it healthy. The UE is then
+    started, finds only a barred cell, and the deploy fails 120s later with
+    "UE PDU session not established" and nothing pointing at the cause.
+
+    An established association is the functional check, matching what the other
+    NFs here do: the AMF checks its SCTP endpoint, the UPF its tunnel device,
+    the SMF its PFCP port.
+    """
+    return await _wait_for_nf(
+        "gnb",
+        # 38412 is the AMF's NGAP port; an entry here means the association is
+        # established, not merely attempted. Counting associations instead would
+        # also pass on an unrelated one.
+        ["sh", "-c", "grep -q ' 38412 ' /proc/net/sctp/assocs"],
+    )
 
 
 async def _wait_for_ue() -> bool:

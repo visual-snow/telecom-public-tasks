@@ -55,7 +55,46 @@ def consistency_warnings(sub: EndToEndSubmission) -> list[str]:
         for name in COMPONENT_NAMES
         if isinstance((cfg := getattr(sub, f"{name}_config", None)), dict)
     }
-    return _consistency_errors(configs, include_missing=False) + _qos_warnings(configs)
+    return (
+        _consistency_errors(configs, include_missing=False)
+        + _qos_warnings(configs)
+        + _imsi_plmn_warnings(configs)
+    )
+
+
+def _imsi_plmn_warnings(configs: dict[str, dict[str, Any]]) -> list[str]:
+    """Warn when the staged PLMN is not the prefix of the staged IMSI.
+
+    An IMSI is MCC + MNC + MSIN, so the network's PLMN has to be the IMSI's own
+    prefix or the UE cannot attach. The checks above compare PLMN between
+    components and so pass happily when every component shares the same wrong
+    PLMN; the failure then surfaces only as "UE PDU session not established"
+    after a full deploy, with nothing pointing at the cause.
+    """
+    imsi = next(
+        (
+            value
+            for name in ("ue", "subscriber")
+            if name in configs
+            and (value := _identity_value(configs[name], "imsi")) is not None
+        ),
+        None,
+    )
+    if not imsi:
+        return []
+
+    for name in ("ue", "amf", "gnb", "nrf"):
+        plmn = _plmn(configs[name]) if name in configs else None
+        if plmn is None:
+            continue
+        mcc, mnc = plmn
+        if not imsi.startswith(mcc + mnc):
+            return [
+                f"staged PLMN {mcc}/{mnc} is not the prefix of IMSI {imsi}; an "
+                f"IMSI is MCC+MNC+MSIN, so the UE will not attach"
+            ]
+        return []
+    return []
 
 
 def format_warnings(warnings: list[str]) -> str:
