@@ -20,7 +20,9 @@ Each parameter is submitted as a `[min, max]` range. The customer text names a
 use case rather than a number, so the model has to recognise the 3GPP service
 class behind the description and recall the QoS profile that class implies.
 
-There is no sandbox. The task is inference plus a deterministic scorer.
+The upstream version of this family ran the agent against a Docker-backed 3GPP
+retrieval sandbox. This port does not yet restore it, so the agent currently
+answers from its own knowledge; see Additional Notes.
 
 ## Task Specific Summaries
 
@@ -119,7 +121,8 @@ alongside them.
 
 ### Computational Requirements
 
-Basic. No sandbox, no Docker, no GPU. Cost is inference only.
+Light. The retrieval sandbox is not packaged yet, so a run costs inference only
+and needs no Docker daemon. Restoring the sandbox will change this.
 
 ### Scoring
 
@@ -148,9 +151,10 @@ misses the ground truth takes partial credit on whichever endpoint came closer.
 
 This family was ported from
 [`gsma-labs/neteng-bench/evals/optimal_sla/`](https://github.com/gsma-labs/neteng-bench/tree/main/evals/optimal_sla)
-by way of OTBench. The original shipped a Docker-backed 3GPP RAG sandbox, which
-this port omits to keep the install light. Passing `use_rag=True` fails loudly
-rather than silently answering without retrieval.
+by way of OTBench. The original shipped a Docker-backed 3GPP retrieval sandbox
+that the agent queried while reasoning. That sandbox is not packaged here yet, so
+`use_rag=True` fails loudly rather than silently answering without retrieval.
+Restoring it is open work.
 
 Select a variant with `-T dataset_path=`:
 

@@ -27,18 +27,26 @@ own.
 
 ## Running Tasks with Inspect
 
-### Running Tasks Without Docker
+These are agentic tasks that drive real telecom software, so you need a running
+Docker daemon. Sandboxes are built or pulled on first run.
 
-`optimal_sla` needs nothing but an API key. Install the family's dependencies,
-then run it with `inspect eval` (by default all samples in the family will run;
-you can select one with `--sample-id`):
+Each family is a standalone uv project. Install its dependencies, then run it
+with `inspect eval` (by default all samples in the family will run; you can
+select one with `--sample-id`):
 
 ```bash
-cd optimal_sla
+cd network_deployment
 uv sync
-uv run inspect eval src/optimal_sla/task.py@optimal_sla \
-  --model openrouter/anthropic/claude-haiku-4-5
+uv run inspect eval src/network_deployment/task.py \
+  --model openrouter/anthropic/claude-sonnet-4.6
 ```
+
+The task path per family:
+
+| Family | Task path |
+|---|---|
+| `optimal_sla` | `src/optimal_sla/task.py@optimal_sla` |
+| `network_deployment` | `src/network_deployment/task.py` |
 
 Task variants are selected with `-T`, and each family README lists its own:
 
@@ -48,29 +56,15 @@ uv run inspect eval src/optimal_sla/task.py@optimal_sla \
   -T dataset_path=src/optimal_sla/datasets/eval_subset.json
 ```
 
-### Running Tasks with Docker
-
-`network_deployment` boots a Docker Compose stack of Open5GS and UERANSIM per
-sample, so it needs a running Docker daemon and will pull or build its images on
-first run:
-
-```bash
-cd network_deployment
-uv sync
-uv run inspect eval src/network_deployment/task.py \
-  --model openrouter/anthropic/claude-sonnet-4.6 \
-  --limit 1
-```
-
 Interrupted runs can leave sandbox residue. Remove it with
 `inspect sandbox cleanup docker`, and pass `--no-sandbox-cleanup` to
 `inspect eval` to keep containers for debugging.
 
 ### Running the Tests
 
-Each family's tests run from its own directory. `uv run pytest` runs the suites
-that need no Docker; the suites that boot a stack carry the `docker` marker and
-are skipped by default.
+Each family's tests run from its own directory. `uv run pytest` runs the unit
+suites; the suites that boot a stack carry the `docker` marker and are skipped by
+default.
 
 ## License
 
@@ -116,7 +110,7 @@ the ground truth still loses credit at both endpoints.
 
 Three dataset variants ship: 24 samples by default, a 7-sample subset that
 exercises the key normalizer, and a 120-sample variant that measures phrasing
-robustness. There is no sandbox.
+robustness.
 
 _For more information, see [Extract SLA Ranges from a Customer Request](./optimal_sla)._
 #### Key Tasks
