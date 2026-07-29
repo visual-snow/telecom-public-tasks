@@ -1,0 +1,722 @@
+[
+  {
+    "id": "cooperative-carrying-agvs",
+    "input": "I represent an industrial solution called IndustryTwo, and I would like to request a service for cooperative carrying inside a plant in Lannion.\n\n**Service Description:**\nLarge or heavy workpieces will be carried from one location to another within the factory by a group of 4 mobile robots (AGVs). These robots must work together in a coordinated way to transport the workpieces safely and smoothly. Coordination is managed by a cyber-physical control application that controls the drives and movements of all the robots simultaneously.\n\nThe primary goal is to transport rigid or fragile workpieces that require very precise coordination between the collaborating robots.\n\n**Deployment Details:**\n- Location: Inside the plant in Lannion\n- Number of robots: 4\n- Service start date: 15 September 2025\n- Service end date: 26 September 2025\n\n**Contact:**\nName: Paul Duval",
+    "target": "Latency 0.85-2.5ms, Uplink 1.75-5.0Mbps, Downlink 1.75-5.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "industrial",
+      "purpose": "Tests multi-device rate aggregation for coordinated AGV carrying of fragile workpieces",
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.3",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 0.85,
+          "max": 2.5
+        },
+        "uplink_mbps": {
+          "min": 1.75,
+          "max": 5.0
+        },
+        "downlink_mbps": {
+          "min": 1.75,
+          "max": 5.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "energy-grid-monitoring",
+    "input": "I am Paul Duval, a local energy producer based in Lannion, operating under the company name Greenelec. I would like to implement a monitoring service for distributed power generation equipment, covering various power sources including solar, wind, fuel cells, and gas.\n\nThe 5 equipment units will be deployed across an area of 10 km\u00b2 near Lannion.\n\nThe service is expected to run from 15 September 2025 to 26 September 2025.",
+    "target": "Latency 1.0-10.0ms, Uplink 0.6-1.0Mbps, Downlink 0.1-1.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "energy",
+      "purpose": "Tests MIOT classification for distributed energy monitoring with low data rate sensors",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "uplink_mbps": {
+          "min": 0.6,
+          "max": 1.0
+        },
+        "downlink_mbps": {
+          "min": 0.1,
+          "max": 1.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "water-plant-asset-monitoring",
+    "input": "I am an industrial company called WaterLannion, and I would like to use a process and asset monitoring service inside my plant in Lannion.\n\n**Customer:** Paul Duval\n**Company:** WaterLannion\n**Location:** Plant in Lannion\n**Service period:** 15 September 2025 to 26 September 2025\n\n**Service description:**\n100 wireless sensors will be installed in the plant to provide insight into:\n- Process and environmental conditions\n- Asset health\n- Inventory of material\n\nThe sensors will generate periodic measurements of continuous values (e.g. temperature, pressure, flow rate) in non-real time.",
+    "target": "Latency 80.0-120.0ms, Uplink 0.1-1.0Mbps, Downlink 0.1-1.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "industrial",
+      "purpose": "Tests MIOT classification for industrial process monitoring with 100 stationary sensors",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 80.0,
+          "max": 120.0
+        },
+        "uplink_mbps": {
+          "min": 0.1,
+          "max": 1.0
+        },
+        "downlink_mbps": {
+          "min": 0.1,
+          "max": 1.0
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "remote-taxi-haptic",
+    "input": "My name is Paul Duval, and I represent Oto, a taxi company operating in the city of Lannion.\n\nI would like to request a remote driving service for our taxis, operated via metaverse. The service should be deployed exclusively within the city of Lannion, from 15 September 2025 to 26 September 2025.\n\nOur fleet consists of 30 cars. The service involves the following data flows:\n\n- **Uplink** (from vehicle to remote driver): real-time vehicle data, including video streaming and/or sensor data.\n- **Downlink** (from remote driver to vehicle): control traffic carrying commands from the remote driver.\n- **Haptic feedback**: transmitted from the car to the human controller.",
+    "target": "Latency 1.0-20.0ms, Uplink 10.0-50.0Mbps, Downlink 1.0-2.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "transportation",
+      "purpose": "Tests asymmetric uplink/downlink reasoning for remote vehicle control with haptic feedback",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.186 \u00a75.1",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 20.0
+        },
+        "uplink_mbps": {
+          "min": 10.0,
+          "max": 50.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 2.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "v2x-collision-avoidance-nationwide",
+    "input": "Hello,  I am Regot, car Maker. I would like to implement for the cars I will put in the French Market the use case cooperative collision avoidance for my own cars which will operate in the whole country of France. These cars will be autonomous cars.  I foresee to sell 1000 cars implementing this use case. Each car will exchange which each others information relating to non-video sensors and devices : position, speed, radar, lidar.  The service will start the 15 september 2025 and will end the 26 september 2025. My name is Paul Duval.I am not able to provide more information.",
+    "target": "Latency 8.0-12.0ms, Uplink 8.0-12.0Mbps, Downlink 8.0-12.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "transportation",
+      "purpose": "Tests V2X service type classification for nationwide vehicle collision avoidance",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.186 \u00a75.1",
+        "TS 23.287 \u00a74.2"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 8.0,
+          "max": 12.0
+        },
+        "uplink_mbps": {
+          "min": 8.0,
+          "max": 12.0
+        },
+        "downlink_mbps": {
+          "min": 8.0,
+          "max": 12.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "ship-container-tracking",
+    "input": "Hello, I am CMACGM, operator of containers ships worldwide. I would like to implement a use-case of containers tracking in the port of Cherbourg. This use case will be non-real time tracking. The container will be static.  I need to track their position and some information concerning status of containers: temperature, load level every hour approximatively. I need to track 1000 containers in the seaport.   The service will start the 15 september 2025 and will end the 26 september 2025. My name is Paul Duval. I am not able to provide more information.",
+    "target": "Latency 80.0-120.0ms, Uplink 0.003-0.04Mbps, Downlink 0.003-0.04Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "logistics",
+      "purpose": "Tests basic MIOT parameter mapping for non-real-time container tracking at a port",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 80.0,
+          "max": 120.0
+        },
+        "uplink_mbps": {
+          "min": 0.003,
+          "max": 0.04
+        },
+        "downlink_mbps": {
+          "min": 0.003,
+          "max": 0.04
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "factory-painting-robot",
+    "input": "My name is Marie Dupond and I represent a factory located in Lannion. We would like to deploy a robot to handle painting operations on our assembly line and are requesting a connectivity service for this robot.\n\nKey details:\n- **Device:** One robot, deployed inside the factory\n- **Supervision:** A robot operator will supervise operations from a control room within the factory\n- **Service period:** 1 October 2025 to 31 October 2025",
+    "target": "Latency 1.0-5.0ms, Uplink 1.0-8.0Mbps, Downlink 0.5-4.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "industrial",
+      "purpose": "Tests basic URLLC parameter mapping for single factory robot with haptic control",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.3",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "uplink_mbps": {
+          "min": 1.0,
+          "max": 8.0
+        },
+        "downlink_mbps": {
+          "min": 0.5,
+          "max": 4.0
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "ar-surgery-multidevice",
+    "input": "I am working for the hospital of Lannion. We would like to deploy an augmented reality service for surgery operations inside the hospital. Several devices (smart glasses, tablets, etc.) will be used by surgeons and other medical staff to display real-time information during surgical procedures. We want a service to connect those devices.  10 devices will be deploy inside the hospital. .  The service will start the 15 september 2026 and will end the 26 september 2027.. My name is Anne Duval. I can provide more information.",
+    "target": "Latency 1.0-5.0ms, Uplink 1.0-8.0Mbps, Downlink 4.0-32.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "healthcare",
+      "purpose": "Tests 5QI 80 assignment for multi-device AR-assisted surgery with real-time overlay",
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.1",
+        "TS 26.928 \u00a74.2"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "uplink_mbps": {
+          "min": 1.0,
+          "max": 8.0
+        },
+        "downlink_mbps": {
+          "min": 4.0,
+          "max": 32.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "precision-livestock-farming",
+    "input": "AgriTech Solutions, an agricultural technology provider, is requesting a 5G network service for precision livestock farming at a farm near Rennes.\n\n**Deployment Overview:**\n- 4 mobile robots equipped with sensors and cameras will operate within the farm's barns and grazing areas.\n- The robots will monitor livestock health, behavior, and environmental conditions.\n- They will also support automated feeding, health alerts, and optimization of environmental controls such as ventilation and temperature.\n\n**Operational Requirements:**\n- Real-time data analysis and control are required for the robots to send sensor data and receive control commands.\n- Minimal latency is needed to ensure timely responses and maintain optimal livestock conditions.\n\n**Service Period:**\n- Start date: October 20, 2025\n- End date: November 30, 2025\n\n**Contact:**\n- Name: Marie Dubois\n- Role: Project Lead, AgriTech Solutions",
+    "target": "Latency 0.25-1.0ms, Uplink 2.5-7.0Mbps, Downlink 1.0-3.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "agriculture",
+      "purpose": "Tests URLLC classification for mobile agricultural robots with real-time livestock monitoring",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.3",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 0.25,
+          "max": 1.0
+        },
+        "uplink_mbps": {
+          "min": 2.5,
+          "max": 7.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 3.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "environmental-mobile-sensing",
+    "input": "I work for Entech, a company specialized in environmental monitoring. We plan to deploy 5 mobile sensors across a 10 km\u00b2 area near Lannion to collect air quality data (CO2, particulate matter, etc.). The collected data will be transmitted in near real-time for analysis and public display.\n\nThe service is planned to run from October 1st, 2025 to November 15th, 2025.\n\nContact person: Emily Carter.",
+    "target": "Latency 5.0-20.0ms, Uplink 0.2-0.5Mbps, Downlink 0.05-0.2Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "smart_city_and_environment",
+      "purpose": "Tests MIOT classification with mobile environmental sensors across a wide area",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 5.0,
+          "max": 20.0
+        },
+        "uplink_mbps": {
+          "min": 0.2,
+          "max": 0.5
+        },
+        "downlink_mbps": {
+          "min": 0.05,
+          "max": 0.2
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "connected-ambulance-fleet",
+    "input": "I am working for the Hospital of Lannion. We want to deploy 5 connected ambulances in Lannion to provide real-time patient monitoring during transport.  Each ambulance will be equipped with multiple sensors and cameras to collect and transmit patient vital signs, including ECG, blood pressure, and oxygen saturation, as well as high-definition video of the patient's condition. This data will be sent to the hospital's central monitoring system, allowing doctors to remotely assess the patient's status and provide timely interventions if necessary. The service is planned to be operational between September 15, 2025, and September 26, 2025. My name is Sophie Martin. For privacy reasons, I cannot provide further details about the patients or the medical equipment used.",
+    "target": "Latency 1.0-5.0ms, Uplink 4.0-8.0Mbps, Downlink 0.5-1.5Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "healthcare",
+      "purpose": "Tests mobile + time-critical + multi-stream reasoning for connected ambulance fleet",
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.1",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "uplink_mbps": {
+          "min": 4.0,
+          "max": 8.0
+        },
+        "downlink_mbps": {
+          "min": 0.5,
+          "max": 1.5
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "smart-building-control",
+    "input": "I am a facility manager for a smart building in Rennes, called SmartBuild. We want to deploy a service to monitor and control building systems, including HVAC, lighting, security, and elevators. 5 sensors will be strategically placed throughout the building. The service is planned to run from October 1st, 2026, to November 1st, 2026. My contact person is Marie Dubois, and I can provide further details upon request.",
+    "target": "Latency 10.0-50.0ms, Uplink 0.1-0.5Mbps, Downlink 0.05-0.2Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "smart_city_and_environment",
+      "purpose": "Tests MIOT 5QI 82 assignment for smart building HVAC/lighting/security monitoring",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 10.0,
+          "max": 50.0
+        },
+        "uplink_mbps": {
+          "min": 0.1,
+          "max": 0.5
+        },
+        "downlink_mbps": {
+          "min": 0.05,
+          "max": 0.2
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "smart-building-dense-iot",
+    "input": "I am the facilities manager for a smart building called OrangeGardens, located in Rennes. We are looking to implement a real-time monitoring system using 100 wireless sensors to enhance energy efficiency and improve occupant comfort.\n\nThe sensors will collect data on the following parameters:\n- Temperature\n- Humidity\n- Lighting levels\n- Occupancy\n\nThe gathered information will be used to dynamically adjust HVAC systems, lighting, and other building services.\n\n**Service period:** 20th October 2025 to 30th November 2025\n\n**Contact:** Marie Dubois (Facilities Manager) \u2014 available for any further questions.",
+    "target": "Latency 10.0-20.0ms, Uplink 0.5-2.0Mbps, Downlink 0.5-2.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "smart_city_and_environment",
+      "purpose": "Tests MIOT parameter mapping for dense IoT sensor deployment in smart buildings",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 10.0,
+          "max": 20.0
+        },
+        "uplink_mbps": {
+          "min": 0.5,
+          "max": 2.0
+        },
+        "downlink_mbps": {
+          "min": 0.5,
+          "max": 2.0
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "agricultural-drone-monitoring",
+    "input": "AgroCooperative, an agricultural company located near Rennes, is requesting a network service for drone-based field monitoring.\n\n**Contact:** Anne Le Gall (AgroCooperative representative)\n\n**Service Period:** October 1st, 2026 to November 1st, 2026\n\n**Setup:**\n- 10 drones equipped with high-resolution cameras will be deployed over fields.\n- The drones will transmit live video feeds to a central control center for real-time assessment of crop health, pest detection, and irrigation needs.\n- The control center will process the video streams and send control commands back to the drones to adjust their flight paths or activate additional functionalities, such as targeted pesticide spraying.",
+    "target": "Latency 1.0-5.0ms, Uplink 15.0-25.0Mbps, Downlink 2.0-5.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "agriculture",
+      "purpose": "Tests URLLC reasoning for multi-drone agricultural monitoring with real-time video",
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 22.125 \u00a75.2",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "uplink_mbps": {
+          "min": 15.0,
+          "max": 25.0
+        },
+        "downlink_mbps": {
+          "min": 2.0,
+          "max": 5.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "construction-collision-avoidance",
+    "input": "I represent Bouygues Construction, a construction company. We aim to deploy a cooperative collision avoidance system for our construction vehicles operating within a confined construction site in Lyon, France.\n\nThe system will involve 1,000 vehicles exchanging real-time data from various sensors and devices, including:\n- GPS location\n- Speed\n- Proximity sensors\n- Camera feeds\n\nThe purpose of this data exchange is to enhance safety and prevent collisions between vehicles on the site.\n\nThe service is planned to be operational from January 1st, 2026, to June 30th, 2026.\n\nContact: Antoine Dupont, Bouygues Construction.",
+    "target": "Latency 1.0-5.0ms, Uplink 5.0-20.0Mbps, Downlink 1.0-5.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "transportation",
+      "purpose": "Tests URLLC reasoning for V2X-adjacent collision avoidance in confined construction sites",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.186 \u00a75.1",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "uplink_mbps": {
+          "min": 5.0,
+          "max": 20.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 5.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "port-container-tracking",
+    "input": "I am representing Port Autonome de Marseille (PAM), the port authority for the Marseille-Fos port area. We aim to enhance operational efficiency and safety within our port environment using a container tracking solution. This system will track 1000 containers in real-time, providing precise location data, temperature readings, and load levels every 5 minutes. This granular data will be crucial for optimizing container handling and storage. The service is planned to operate from January 1st, 2026, to December 31st, 2026. For further inquiries, please contact the PAM Innovation Department.",
+    "target": "Latency 10.0-20.0ms, Uplink 0.01-0.1Mbps, Downlink 0.005-0.05Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "logistics",
+      "purpose": "Tests MIOT reasoning for large-scale port container tracking with 1000 devices",
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 10.0,
+          "max": 20.0
+        },
+        "uplink_mbps": {
+          "min": 0.01,
+          "max": 0.1
+        },
+        "downlink_mbps": {
+          "min": 0.005,
+          "max": 0.05
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "fire-detection-drone",
+    "input": "My name is Alice Martin, and I work for the firefighters department of Morlaix. We would like to deploy a drone for fire detection and need a connectivity service for it, covering both remote control and real-time video streaming.\n\nHere are the details of our request:\n\n- **Number of drones:** One drone will be deployed for fire detection.\n- **Video transmission:** The drone will send a compressed HD video channel.\n- **Operator location:** The drone operator will be based at the fire station of Morlaix.\n- **Service period:** From July 1st, 2026 to July 15th, 2026.",
+    "target": "Latency 50.0-100.0ms, Uplink 4.0-10.0Mbps, Downlink 1.0-4.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "public_safety",
+      "purpose": "Tests URLLC classification for public safety drone with video streaming and remote control",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.125 \u00a75.2",
+        "TS 22.104 \u00a75.1"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 50.0,
+          "max": 100.0
+        },
+        "uplink_mbps": {
+          "min": 4.0,
+          "max": 10.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 4.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "remote-echography-robot",
+    "input": "I am a surgeon in the hospital of Lannion. We would like to deploy a new service inside the hospital. We plan to deploy a robot that will perform echography inside the hospital. One robot will be deploy inside the hospital. The robot will send one HD video chanels with compression. The human surgeon will be at distance inside the hospital.   The service will start the 15 september 2026 and will end the 26 september 2027. My name is Durand Yves. I am not able to provide more information.",
+    "target": "Latency 5.0-10.0ms, Uplink 8.0-20.0Mbps, Downlink 1.0-8.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "healthcare",
+      "purpose": "Tests URLLC reasoning for remote-controlled echography robot with HD video streaming",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.1",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 5.0,
+          "max": 10.0
+        },
+        "uplink_mbps": {
+          "min": 8.0,
+          "max": 20.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 8.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "campus-delivery-robot",
+    "input": "I am working for the company called FastTrack, located in Sophia Antipolis. We would like to deploy a fleet of 1 autonomous delivery robot inside the Sophia Antipolis campus. We want a service to connect this robot fleet. Each robot will send localization and sensor information. It will also received command to perform tasks.  The service will start the 15 september 2025 and will end the 26 september 2025. My name is Sophie Legrand.I am not able to provide more information.",
+    "target": "Latency 100.0-200.0ms, Uplink 0.5-2.0Mbps, Downlink 1.0-4.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "logistics",
+      "purpose": "Tests URLLC parameter mapping for autonomous delivery robot on campus",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.3",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 100.0,
+          "max": 200.0
+        },
+        "uplink_mbps": {
+          "min": 0.5,
+          "max": 2.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 4.0
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "underwater-rov-marine",
+    "input": "I represent SeaLannion, a company specializing in marine research. We plan to deploy 10 underwater remotely operated vehicles (ROVs), each equipped with a 4K camera, for real-time video streaming and sensor data transmission.\n\nThe ROVs will explore the seabed near Lannion, transmitting live video and sensor data \u2014 including temperature, pressure, and salinity readings \u2014 to a control center located on a nearby vessel. The video stream will be used for navigation and scientific observation, while the sensor data will be analyzed in real time.\n\nThe service is required from October 15, 2025, to November 26, 2025.\n\nMy name is Antoine Le Gall, and I am available to answer further questions.",
+    "target": "Latency 5.0-20.0ms, Uplink 20.0-100.0Mbps, Downlink 1.0-5.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "industrial",
+      "purpose": "Tests 5QI 72 assignment for underwater ROVs with 4K video and real-time control in marine research",
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 23.501 \u00a75.7.4",
+        "TS 22.104 \u00a75.3"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 5.0,
+          "max": 20.0
+        },
+        "uplink_mbps": {
+          "min": 20.0,
+          "max": 100.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 5.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "railway-safety-monitoring",
+    "input": "My name is Alex Dubois from the R&D department of SNCF, located in Paris, France. We are interested in implementing a 5G-based system for enhanced railway safety and maintenance. This involves equipping each of our 50 high-speed trains with a sensor unit that continuously monitors various parameters, including wheel vibrations, axle temperature, and track conditions. This data is transmitted in real-time to a central control system for immediate analysis and proactive maintenance scheduling. The nature of railway safety demands extremely fast data transmission to ensure timely responses to critical events. The maximum speed of the trains is 320 km/h. The service will start on 15 September 2025 and will end on 26 September 2025. I am available to discuss the technical details further if needed.",
+    "target": "Latency 1.0-10.0ms, Uplink 1.0-10.0Mbps, Downlink 0.5-2.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "transportation",
+      "purpose": "Tests inference of safety-critical latency requirements for high-speed railway monitoring",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.104 \u00a75.4",
+        "TS 22.186 \u00a75.1"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "uplink_mbps": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "downlink_mbps": {
+          "min": 0.5,
+          "max": 2.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "ar-expert-dual-latency",
+    "input": "My name is Emily Carter, from the company InnovateAR, located in Rennes, France. We are developing an augmented reality application for remote expert assistance in industrial settings.\n\nThe application works as follows: on-site technicians wear AR glasses that send real-time video streams to remote experts. The remote experts can then overlay annotations and instructions onto the technician's view.\n\nThe connection requirements involve two distinct data streams with different criticality levels:\n- Video streaming from AR glasses to remote experts requires low latency and high bandwidth.\n- Annotations and instructions sent back to technicians require even lower latency for responsive interaction.\n\nBoth streams require very high reliability to ensure safety in industrial environments.\n\nThe service is needed from 1 October 2025 to 12 October 2025.",
+    "target": "Latency 10.0-20.0ms, Uplink 5.0-20.0Mbps, Downlink 1.0-10.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "industrial",
+      "purpose": "Tests handling of dual-stream latency requirements (video vs. annotations) in AR expert assistance",
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 26.928 \u00a74.2",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 10.0,
+          "max": 20.0
+        },
+        "uplink_mbps": {
+          "min": 5.0,
+          "max": 20.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 10.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "stadium-live-event",
+    "input": "Emily Carter from LiveEventPro in Los Angeles, California, is requesting a 5G network service to support a large-scale live music event at a stadium.\n\n**Overview:**\nThe service is intended to enhance the audience experience through interactive elements delivered via a dedicated mobile application. The application will support real-time updates, user interactions, and personalized content delivery.\n\n**Connectivity Requirements:**\n- Up to 100 user devices connecting simultaneously during peak moments\n- Low latency is required for seamless responsiveness\n\n**Service Period:**\n- Start date: 15 September 2026\n- End date: 26 September 2027",
+    "target": "Latency 1.0-10.0ms, Uplink 1.0-5.0Mbps, Downlink 5.0-20.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "entertainment",
+      "purpose": "Tests eMBB classification for high-bandwidth stadium event with interactive audience features",
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 22.261 \u00a76.2",
+        "TS 23.501 \u00a75.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "uplink_mbps": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "downlink_mbps": {
+          "min": 5.0,
+          "max": 20.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "ar-mobile-game",
+    "input": "I am John Doe from the GameDev company located in Rennes, France. We are developing a new augmented reality (AR) mobile game that overlays interactive elements onto the real world. The game requires high-bandwidth and low-latency communication for real-time interactions with the AR environment, including object recognition, location tracking, and multiplayer features.  The expected area traffic capacity is 1.55 Tbit/s/km^2. The service will start the 15 september 2025 and will end the 26 september 2025. For market analysis, we need to assess the technical feasibility of delivering this AR experience using 5G technology. Due to confidentiality agreements, I am unable to disclose further details about the game's content or specific features.",
+    "target": "Latency 1.0-20.0ms, Uplink 0.5-50.0Mbps, Downlink 1.0-100.0Mbps",
+    "metadata": {
+      "family": "optimal_sla",
+      "domain": "entertainment",
+      "purpose": "Tests eMBB/URLLC boundary reasoning for AR mobile game with real-time multiplayer interaction",
+      "bottleneck": "spec_interpretation",
+      "relevant_specs": [
+        "TS 22.261 \u00a76.2",
+        "TS 26.928 \u00a74.2"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.0,
+          "max": 20.0
+        },
+        "uplink_mbps": {
+          "min": 0.5,
+          "max": 50.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 100.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  }
+]

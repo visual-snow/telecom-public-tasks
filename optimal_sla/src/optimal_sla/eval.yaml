@@ -1,0 +1,27 @@
+name: optimal_sla
+axis: specification
+description: >
+  Translate a natural-language use case into quantitative CFS parameters
+  (latency, uplink, downlink) for a 5G network slice.
+
+capability: specification
+scoring_method: evi_bounds
+sandbox: none
+
+difficulty_levels:
+  easy: Single service type, direct 3GPP mapping
+  medium: Ambiguous classification or asymmetric traffic
+  hard: Multi-constraint reasoning across specs
+
+forbidden_vocabulary:
+  - QoS identifiers
+  - 5QI values
+  - performance numbers
+
+relevant_specs:
+  - TS 22.104
+  - TS 22.186
+  - TS 22.261
+  - TS 23.501
+
+max_samples: 8

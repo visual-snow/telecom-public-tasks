@@ -1,0 +1,6 @@
+# GoBGP: a real BGP speaker holding the agent's Flowspec/RTBH announcements in a real RIB.
+# No neighbors (SPINE): the agent injects into the local RIB over gRPC, the FastNetMon-
+# embeds-gobgp pattern minus the on-wire hop. The applier reads this RIB and renders nft.
+[global.config]
+  as = 65010
+  router-id = "172.31.20.2"

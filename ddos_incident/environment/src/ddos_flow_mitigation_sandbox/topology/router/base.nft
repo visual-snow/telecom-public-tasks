@@ -1,0 +1,17 @@
+# Base forward-hook ruleset for the in-path router (the VyOS contract swap).
+#
+# At boot the router forwards everything (policy accept): the attack must reach the
+# victim and degrade it before the agent mitigates, so there are NO drop rules here.
+# A single established/related counter is present so the base ruleset has a real,
+# observable counter from boot; the named drop rules (drop_syn, drop_udp_reflect,
+# drop_src_range) are introduced only when the agent commits its mitigation ruleset
+# (see stack/tools.py write_acl_rule / apply_firewall_config). flush makes a re-apply
+# of this file idempotent (the rollback-to-known-good path).
+flush ruleset
+
+table ip filter {
+	chain forward {
+		type filter hook forward priority filter; policy accept;
+		ct state established,related counter accept comment "base_ct_accept"
+	}
+}

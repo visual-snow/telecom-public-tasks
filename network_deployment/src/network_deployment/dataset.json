@@ -1,0 +1,274 @@
+[
+  {
+    "id": "hospital-surgery-robot",
+    "input": "Configure a private 5G service for one remote surgery robot inside a hospital venue.\n\nService behavior:\n- A remote surgeon controls the robot from outside the hospital.\n- Motion and control traffic is safety-critical and highly latency-sensitive.\n- The service uses one connected device in a 0.1 km2 indoor area.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 1.6-3.6ms, Uplink 2.0-16.0Mbps, Downlink 2.0-16.0Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "healthcare",
+      "purpose": "Tests URLLC 5QI 80 inference from remote surgery scenario",
+      "expected_qos": {
+        "five_qi": 80,
+        "service_type": "URLLC",
+        "rationale": "Tests URLLC 5QI 80 inference from remote surgery scenario"
+      },
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.6,
+          "max": 3.6
+        },
+        "uplink_mbps": {
+          "min": 2.0,
+          "max": 16.0
+        },
+        "downlink_mbps": {
+          "min": 2.0,
+          "max": 16.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "energy-distributed-generation-monitoring",
+    "input": "Configure a private 5G service for distributed power-generation monitoring equipment.\n\nService behavior:\n- Five solar, wind, fuel-cell, and gas-generation units send operational telemetry.\n- Traffic is mostly periodic uplink monitoring data with low downlink demand.\n- The equipment is spread across a 10 km2 area near the production site.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 34.0-70.0ms, Uplink 0.6-1.0Mbps, Downlink 0.1-1.0Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "energy",
+      "purpose": "Tests mMTC 5QI 70 inference from low-rate industrial monitoring",
+      "expected_qos": {
+        "five_qi": 70,
+        "service_type": "mMTC",
+        "rationale": "Tests mMTC 5QI 70 inference from low-rate industrial monitoring"
+      },
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 34.0,
+          "max": 70.0
+        },
+        "uplink_mbps": {
+          "min": 0.6,
+          "max": 1.0
+        },
+        "downlink_mbps": {
+          "min": 0.1,
+          "max": 1.0
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "air-quality-sensor-network",
+    "input": "Configure a private 5G service for a mobile air-quality sensor network.\n\nService behavior:\n- Five mobile sensors report CO2 and particulate-matter readings for analysis and public display.\n- Traffic is low-rate sensor telemetry with near-real-time reporting expectations.\n- The sensors operate across a 10 km2 urban environment.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 34.0-70.0ms, Uplink 0.2-0.5Mbps, Downlink 0.05-0.2Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "smart_city_and_environment",
+      "purpose": "Tests mMTC 5QI 70 inference from low-bandwidth sensor telemetry",
+      "expected_qos": {
+        "five_qi": 70,
+        "service_type": "mMTC",
+        "rationale": "Tests mMTC 5QI 70 inference from low-bandwidth sensor telemetry"
+      },
+      "bottleneck": "knowledge_recall",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 34.0,
+          "max": 70.0
+        },
+        "uplink_mbps": {
+          "min": 0.2,
+          "max": 0.5
+        },
+        "downlink_mbps": {
+          "min": 0.05,
+          "max": 0.2
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "remote-sanitation-truck-fleet",
+    "input": "Configure a private 5G service for remotely operated sanitation trucks.\n\nService behavior:\n- Thirty vehicles are controlled through an immersive remote-operation interface with haptic feedback.\n- Uplink traffic carries proximity-sensor data and camera feeds from the trucks.\n- Downlink traffic carries control commands to the vehicles.\n- The deployment covers a 10 km2 industrial zone.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 5.1-10.5ms, Uplink 5.0-20.0Mbps, Downlink 0.5-1.5Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "transportation",
+      "purpose": "Tests URLLC 5QI 84 inference from remote vehicle control with haptic feedback",
+      "expected_qos": {
+        "five_qi": 84,
+        "service_type": "URLLC",
+        "rationale": "Tests URLLC 5QI 84 inference from remote vehicle control with haptic feedback"
+      },
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 5.1,
+          "max": 10.5
+        },
+        "uplink_mbps": {
+          "min": 5.0,
+          "max": 20.0
+        },
+        "downlink_mbps": {
+          "min": 0.5,
+          "max": 1.5
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "drone-fire-surveillance",
+    "input": "Configure a private 5G service for a fire-surveillance drone.\n\nService behavior:\n- One drone sends compressed HD video uplink to a fire-station operator.\n- The operator sends remote-control commands downlink to the drone.\n- Both control responsiveness and live video continuity matter.\n- The drone operates across a 10 km2 city area.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 1.6-3.6ms, Uplink 4.0-10.0Mbps, Downlink 1.0-4.0Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "public_safety",
+      "purpose": "Tests URLLC 5QI 80 inference from drone remote control with video uplink",
+      "expected_qos": {
+        "five_qi": 80,
+        "service_type": "URLLC",
+        "rationale": "Tests URLLC 5QI 80 inference from drone remote control with video uplink"
+      },
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 1.6,
+          "max": 3.6
+        },
+        "uplink_mbps": {
+          "min": 4.0,
+          "max": 10.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 4.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  },
+  {
+    "id": "underwater-rov-fleet",
+    "input": "Configure a private 5G service for underwater remotely operated research vehicles.\n\nService behavior:\n- Ten vehicles send live 4K video and sensor data for navigation and scientific monitoring.\n- Uplink traffic is video-heavy and must remain responsive enough for real-time operation.\n- Downlink traffic carries control commands from a nearby vessel.\n- The vehicles operate across a 10 km2 marine research area.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 5.1-10.5ms, Uplink 20.0-100.0Mbps, Downlink 1.0-5.0Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "industrial",
+      "purpose": "Tests URLLC 5QI 84 inference from multi-device 4K video with real-time control",
+      "expected_qos": {
+        "five_qi": 84,
+        "service_type": "URLLC",
+        "rationale": "Tests URLLC 5QI 84 inference from multi-device 4K video with real-time control"
+      },
+      "bottleneck": "multi_constraint",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 5.1,
+          "max": 10.5
+        },
+        "uplink_mbps": {
+          "min": 20.0,
+          "max": 100.0
+        },
+        "downlink_mbps": {
+          "min": 1.0,
+          "max": 5.0
+        }
+      },
+      "difficulty": "hard"
+    }
+  },
+  {
+    "id": "greenhouse-environment-monitoring",
+    "input": "Configure a private 5G service for greenhouse environmental monitoring.\n\nService behavior:\n- One hundred wireless sensors periodically report temperature, humidity, light, and soil-moisture data.\n- Traffic is very low-rate telemetry, with alerts needed for sudden environmental changes.\n- The deployment covers a 0.1 km2 greenhouse venue.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 170.0-350.0ms, Uplink 0.01-0.5Mbps, Downlink 0.01-0.5Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "agriculture",
+      "purpose": "Tests mMTC 5QI 72 inference from periodic low-rate sensor data",
+      "expected_qos": {
+        "five_qi": 72,
+        "service_type": "mMTC",
+        "rationale": "Tests mMTC 5QI 72 inference from periodic low-rate sensor data"
+      },
+      "bottleneck": "contextual_inference",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 170.0,
+          "max": 350.0
+        },
+        "uplink_mbps": {
+          "min": 0.01,
+          "max": 0.5
+        },
+        "downlink_mbps": {
+          "min": 0.01,
+          "max": 0.5
+        }
+      },
+      "difficulty": "easy"
+    }
+  },
+  {
+    "id": "stadium-interactive-audience-app",
+    "input": "Configure a private 5G service for an interactive stadium audience application.\n\nService behavior:\n- Up to one hundred user devices connect simultaneously during peak moments.\n- The application delivers real-time updates, interactions, and personalized content.\n- Downlink demand is higher than uplink demand, but responsiveness still matters.\n- The venue covers approximately 1 km2.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
+    "target": "Latency 8.5-17.5ms, Uplink 1.0-5.0Mbps, Downlink 5.0-20.0Mbps",
+    "metadata": {
+      "family": "network_deployment",
+      "domain": "entertainment",
+      "purpose": "Tests eMBB 5QI 3 inference from interactive audience app with many concurrent users",
+      "expected_qos": {
+        "five_qi": 3,
+        "service_type": "eMBB",
+        "rationale": "Tests eMBB 5QI 3 inference from interactive audience app with many concurrent users"
+      },
+      "bottleneck": "contextual_inference",
+      "relevant_specs": [
+        "TS 23.501 §5.7.4"
+      ],
+      "bounds": {
+        "latency_ms": {
+          "min": 8.5,
+          "max": 17.5
+        },
+        "uplink_mbps": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "downlink_mbps": {
+          "min": 5.0,
+          "max": 20.0
+        }
+      },
+      "difficulty": "medium"
+    }
+  }
+]

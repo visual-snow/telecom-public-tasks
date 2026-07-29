@@ -1,0 +1,304 @@
+# Open5GS 5G SA Stack — Empty Sandbox (Agent builds from scratch)
+# NFs start with binaries only — no config files mounted.
+# Agent must call 7 configure_* tools, then finalize_config().
+# Scorer compiles YAMLs, writes to agent-config volume, boots NFs, measures KPIs.
+#
+# Usage:
+#   inspect eval src/evals/network_optimisation/network_deployment/task.py --model openai/gpt-4o
+
+services:
+  # ============ Database ============
+
+  mongo:
+    image: mongo:6.0
+    hostname: mongo
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - open5gs
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "0.50"
+
+  # ============ 5G Core — Agent-Configured NFs ============
+  # These NFs wait for config at /etc/open5gs/agent-config/<nf>.yaml
+  # No base config mounted — agent must configure everything.
+
+  nrf:
+    image: openverso/open5gs:2.6.4
+    hostname: nrf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-wait-config.sh", "nrf", "open5gs-nrfd"]
+    environment:
+      - WAIT_FOR_AGENT_CONFIG=true
+    volumes:
+      - agent_config:/etc/open5gs/agent-config
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  amf:
+    image: openverso/open5gs:2.6.4
+    hostname: amf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-wait-config.sh", "amf", "open5gs-amfd"]
+    environment:
+      - WAIT_FOR_AGENT_CONFIG=true
+    volumes:
+      - agent_config:/etc/open5gs/agent-config
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 196M
+          cpus: "0.50"
+
+  upf:
+    image: openverso/open5gs:2.6.4
+    hostname: upf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-upf.sh"]
+    privileged: true
+    environment:
+      - WAIT_FOR_AGENT_CONFIG=true
+    volumes:
+      - agent_config:/etc/open5gs/agent-config
+      - ./scripts:/scripts:ro
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "1.00"
+
+  smf:
+    image: openverso/open5gs:2.6.4
+    hostname: smf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-smf.sh"]
+    environment:
+      - WAIT_FOR_AGENT_CONFIG=true
+    volumes:
+      - agent_config:/etc/open5gs/agent-config
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 196M
+          cpus: "0.50"
+
+  # ============ 5G Core — Support NFs (default configs) ============
+  # These NFs use standard configs — they don't need agent configuration.
+
+  ausf:
+    image: openverso/open5gs:2.6.4
+    hostname: ausf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-nf.sh", "/opt/open5gs/etc/open5gs/ausf.yaml", "ausf", "open5gs-ausfd"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./config/ausf.yaml:/opt/open5gs/etc/open5gs/ausf.yaml:ro
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  udm:
+    image: openverso/open5gs:2.6.4
+    hostname: udm
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-nf.sh", "/opt/open5gs/etc/open5gs/udm.yaml", "udm", "open5gs-udmd"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./config/udm.yaml:/opt/open5gs/etc/open5gs/udm.yaml:ro
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  udr:
+    image: openverso/open5gs:2.6.4
+    hostname: udr
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-nf.sh", "/opt/open5gs/etc/open5gs/udr.yaml", "udr", "open5gs-udrd"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./config/udr.yaml:/opt/open5gs/etc/open5gs/udr.yaml:ro
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  pcf:
+    image: openverso/open5gs:2.6.4
+    hostname: pcf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-nf.sh", "/opt/open5gs/etc/open5gs/pcf.yaml", "pcf", "open5gs-pcfd"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./config/pcf.yaml:/opt/open5gs/etc/open5gs/pcf.yaml:ro
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  bsf:
+    image: openverso/open5gs:2.6.4
+    hostname: bsf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-nf.sh", "/opt/open5gs/etc/open5gs/bsf.yaml", "bsf", "open5gs-bsfd"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./config/bsf.yaml:/opt/open5gs/etc/open5gs/bsf.yaml:ro
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  nssf:
+    image: openverso/open5gs:2.6.4
+    hostname: nssf
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-nf.sh", "/opt/open5gs/etc/open5gs/nssf.yaml", "nssf", "open5gs-nssfd"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./config/nssf.yaml:/opt/open5gs/etc/open5gs/nssf.yaml:ro
+      - ./scripts:/scripts:ro
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  # ============ iperf3 Server ============
+
+  iperf3-server:
+    image: networkstatic/iperf3:latest
+    hostname: iperf3-server
+    restart: unless-stopped
+    command: ["-s"]
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.50"
+
+  # ============ UERANSIM ============
+
+  gnb:
+    image: free5gc/ueransim:v4.2.0-aarch64
+    hostname: gnb
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-gnb.sh"]
+    environment:
+      - WAIT_FOR_AGENT_CONFIG=true
+    volumes:
+      - agent_config:/etc/open5gs/agent-config
+      - ./scripts:/scripts:ro
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BIND_SERVICE
+    devices:
+      - /dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 196M
+          cpus: "0.50"
+
+  ue:
+    x-default: true
+    image: free5gc/ueransim:v4.2.0-aarch64
+    hostname: ue
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/entrypoint-ue.sh"]
+    environment:
+      - WAIT_FOR_AGENT_CONFIG=true
+    volumes:
+      - agent_config:/etc/open5gs/agent-config
+      - ./scripts:/scripts:ro
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+    networks:
+      - open5gs
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+networks:
+  open5gs:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  agent_config:

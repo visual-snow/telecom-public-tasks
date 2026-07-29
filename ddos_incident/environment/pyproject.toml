@@ -1,0 +1,35 @@
+[project]
+name = "ddos_flow_mitigation_sandbox"
+version = "0.1.0"
+description = "Real arm64 docker-compose sandbox (hping3 + anteon-ddosify + ntopng + nftables router + nginx victim) for the nokia-advanced-ddos-mitigation eval environment; substrate only, the Inspect eval is wired separately."
+requires-python = ">=3.11"
+# No runtime Python dependencies: the recipe is docker-compose plus thin subprocess
+# wrappers around the real components (ntopng REST, nft, ddosify, hping3). The Inspect
+# eval that consumes this env declares its own deps.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pyyaml>=6.0",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ddos_flow_mitigation_sandbox"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "docker: requires a running docker daemon and the compose stack (real components)",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "optimal-sla"
+version = "1.0.0"
+description = "optimal_sla: translate a customer deployment description into quantitative 5G SLA ranges"
+requires-python = ">=3.11"
+dependencies = ["inspect-ai>=0.3.153"]
+
+[project.entry-points.inspect_ai]
+optimal_sla = "optimal_sla"
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["optimal_sla*"]
+
+[tool.setuptools.package-data]
+"optimal_sla" = ["*.yaml"]
+"optimal_sla.datasets" = ["*.json"]
+"optimal_sla.pipeline" = ["*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

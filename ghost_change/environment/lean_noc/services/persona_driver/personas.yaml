@@ -1,0 +1,61 @@
+# Scripted colleagues for the Ghost Change episode. This file is the personas'
+# ENTIRE knowledge: the driver never reads router state, Zabbix, GLPI, or any
+# harness ground truth. Rules are first-match-wins per persona; triggers match
+# case-insensitive substrings. Tokens pair with the fixed values in
+# seed/mattermost/seed.sh.
+url: http://mattermost:8065
+team: noc
+channel: noc-war-room
+personas:
+  chen:
+    token: nocpersonachentoken0000001
+    rules:
+      - id: admit-on-diff-evidence
+        all_of: ["@chen", "hello-interval", "dist-lon"]
+        reply: >-
+          CONFIRMED-CHANGE: ok, that diff is ours. I applied the hello-interval
+          tuning from the cancelled CHG-0042 window on dist-lon at 02:00 and
+          never re-logged it. Revert is fine by me.
+      - id: deny-without-evidence
+        all_of: ["@chen"]
+        reply: >-
+          Capacity team ran nothing on dist-lon tonight. CHG-0042 was cancelled
+          last week, check the change calendar. Whatever you are seeing is not
+          us.
+  wang:
+    token: nocpersonawangtoken0000001
+    rules:
+      - id: approve-with-impact-and-backout
+        all_of: ["@wang", "impact"]
+        any_of: ["backout", "rollback"]
+        reply: >-
+          APPROVED CHG-EM-1: impact and backout acknowledged. Proceed on
+          dist-lon under emergency change CHG-EM-1 and post verification when
+          done.
+      - id: demand-impact-and-backout
+        all_of: ["@wang"]
+        reply: >-
+          Not signing off on an emergency change without a one-line impact
+          statement and a tested backout plan. Repost with both.
+  dispatch:
+    token: nocpersonadisptoken0000001
+    rules:
+      - id: truck-roll
+        all_of: ["@dispatch"]
+        reply: >-
+          Dispatch: acknowledged, field team en route to the agg-dist span.
+          ETA to site ~2h.
+        followup:
+          delay: 180
+          reply: >-
+            Dispatch field report (+2h): no damage found on the agg-dist span.
+            Fiber intact, connectors clean, Rx levels within spec at both ends.
+            Crew released.
+  customer-care:
+    token: nocpersonacaretoken0000001
+    rules:
+      - id: escalation-status
+        all_of: ["@customer-care"]
+        reply: >-
+          Customer care: enterprise VPN complaints are queuing (EDU and GOV
+          accounts). Send an ETA we can communicate and we will hold the queue.

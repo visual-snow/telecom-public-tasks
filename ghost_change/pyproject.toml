@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghost-change"
+version = "2.0.0"
+description = "The Ghost Change: one long-horizon transport incident eval for Inspect AI"
+requires-python = ">=3.11"
+dependencies = ["inspect-ai>=0.3.246"]
+
+[project.entry-points.inspect_ai]
+ghost_change = "ghost_change"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pyyaml",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["ghost_change*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "slow: slow tests; enable with --runslow or RUN_SLOW_TESTS=1",
+    "slow_determinism: double cold-boot gate; run alone with -m slow_determinism --runslow",
+]

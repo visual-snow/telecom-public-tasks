@@ -1,0 +1,506 @@
+[
+  {
+    "id": "111",
+    "input": "Our production company does live concert broadcasts out of venues across London, UK. We use wireless 4K cameras scattered around the site to capture every angle, and all the footage streams back to a central production unit in real time. We're looking at 100 cameras spread over roughly a 5-kilometer radius for our upcoming season of outdoor events. The feeds from every camera need to stay tightly synchronized because even small drift between angles makes the final cut unusable. Each camera is continuously uploading raw 4K video while we send minimal control signals back to them. Everything is outdoors, no indoor fallback. We need a network setup that can handle all of this reliably.",
+    "target": "{\"Use case name\": \"Live Concert Broadcasting\", \"Customer name\": \"Emily Carter\", \"Company name\": \"LiveEventPro\", \"Service Area (precise place)\": \"London\", \"Location (country)\": \"UK\", \"Area size (km)\": 5, \"Description (summary)\": \"Real-time 4K video broadcasting from multiple wireless cameras at live concerts with precise synchronization.\", \"Service type\": \"URLLC\", \"5QI\": 3, \"End Device\": \"Camera\", \"DeviceType\": \"Module\", \"Deployment type\": \"Outdoor only\", \"Connection Type\": \"M2H\", \"Extent Of 5g Deployment And Coverage\": \"Venue\", \"Deployment range\": \"local\", \"Estimated Network Max Latency (unit: ms)\": [0.1, 1.0], \"Low Jitter?\": \"true\", \"Max End to End Latency (unit: ms)\": 1, \"Delay tolerance\": \"ms\", \"Uplink bit rate (traffic from one device towards the network) (mbit/s)\": [150.0, 2000.0], \"Downlink bit rate (traffic from the network towards one device) (mbit/s)\": [2.0, 20.0], \"Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)\": 100, \"Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)\": 1, \"Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)\": 10000, \"Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)\": 100, \"Max Supported Packet Size\": 1500, \"Max number of terminals\": 100, \"Max number of sessions\": 100, \"Supported Device Velocity (km/h)\": 0, \"Device density (device/km2)\": 150, \"Device Positionning precision (m)\": \"Not applicable\", \"Need of KPI monotoring\": \"No Monitoring requested\", \"Monitoring frequency\": \"Not Applicable\", \"Need of data collection\": \"Venue\", \"Need of failure investigation\": \"Passive\", \"Mission Critical support\": \"Not Applicable\", \"Mobile Edge Cloud\": \"False\", \"Service activation date\": \"01/10/2026\", \"Service expiration date\": \"31/10/2026\"}",
+    "metadata": {
+      "expected_cfs": {
+        "Use case name": "Live Concert Broadcasting",
+        "Customer name": "Emily Carter",
+        "Company name": "LiveEventPro",
+        "Service Area (precise place)": "London",
+        "Location (country)": "UK",
+        "Area size (km)": 5,
+        "Description (summary)": "Real-time 4K video broadcasting from multiple wireless cameras at live concerts with precise synchronization.",
+        "Service type": "URLLC",
+        "5QI": 3,
+        "End Device": "Camera",
+        "DeviceType": "Module",
+        "Deployment type": "Outdoor only",
+        "Connection Type": "M2H",
+        "Extent Of 5g Deployment And Coverage": "Venue",
+        "Deployment range": "local",
+        "Estimated Network Max Latency (unit: ms)": [
+          0.1,
+          1.0
+        ],
+        "Low Jitter?": "true",
+        "Max End to End Latency (unit: ms)": 1,
+        "Delay tolerance": "ms",
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": [
+          150.0,
+          2000.0
+        ],
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": [
+          2.0,
+          20.0
+        ],
+        "Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)": 100,
+        "Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)": 1,
+        "Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)": 10000,
+        "Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)": 100,
+        "Max Supported Packet Size": 1500,
+        "Max number of terminals": 100,
+        "Max number of sessions": 100,
+        "Supported Device Velocity (km/h)": 0,
+        "Device density (device/km2)": 150,
+        "Device Positionning precision (m)": "Not applicable",
+        "Need of KPI monotoring": "No Monitoring requested",
+        "Monitoring frequency": "Not Applicable",
+        "Need of data collection": "Venue",
+        "Need of failure investigation": "Passive",
+        "Mission Critical support": "Not Applicable",
+        "Mobile Edge Cloud": "False",
+        "Service activation date": "01/10/2026",
+        "Service expiration date": "31/10/2026"
+      },
+      "bounds": {
+        "Estimated Network Max Latency (unit: ms)": {
+          "min": 0.1,
+          "max": 1.0
+        },
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+          "min": 150.0,
+          "max": 2000.0
+        },
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+          "min": 2.0,
+          "max": 20.0
+        }
+      }
+    },
+    "selection_reason": "Non-France country: UK"
+  },
+  {
+    "id": "89",
+    "input": "Hi, our hospital in London is putting together a remote robotic surgery setup and I need to get the 5G connectivity sorted. The surgeon will be in a control room in the same building, operating on patients down the hall. There are 4 devices on the network: the surgical robot, the surgeon's console, and two cameras streaming live video from the OR. The big thing is haptic feedback. The robot sends high-res video one way, and the surgeon's control commands go back the other way, and the surgeon needs to feel instrument resistance as they work. If there's any perceptible lag in either direction it's a problem; we can't have a surgeon second-guessing whether what they're feeling is real-time. Everything is indoors, dedicated hospital wing, over 5G.",
+    "target": "{\"Use case name\": \"Remote Robotic Surgery\", \"Customer name\": \"Lucy Smith\", \"Company name\": \"MedTech Solutions\", \"Service Area (precise place)\": \"Dedicated section within the hospital\", \"Location (country)\": \"UK\", \"Area size (km)\": 0.01, \"Description (summary)\": \"Remote robotic surgery with ultra-low latency and high reliability requirements for video streaming and haptic feedback.\", \"Service type\": \"URLLC\", \"5QI\": 3, \"End Device\": \"Robotic surgery equipment, surgeon's console, monitoring devices\", \"DeviceType\": \"Module\", \"Deployment type\": \"Indoor only\", \"Connection Type\": \"M2M\", \"Extent Of 5g Deployment And Coverage\": \"Venue\", \"Deployment range\": \"local\", \"Estimated Network Max Latency (unit: ms)\": [0.5, 1.0], \"Low Jitter?\": \"true\", \"Max End to End Latency (unit: ms)\": 5, \"Delay tolerance\": \"ms\", \"Uplink bit rate (traffic from one device towards the network) (mbit/s)\": [5.0, 20.0], \"Downlink bit rate (traffic from the network towards one device) (mbit/s)\": [5.0, 20.0], \"Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)\": 10, \"Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)\": 20, \"Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)\": 40, \"Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)\": 80, \"Max Supported Packet Size\": 1500, \"Max number of terminals\": 4, \"Max number of sessions\": 4, \"Supported Device Velocity (km/h)\": 0, \"Device density (device/km2)\": 1000, \"Device Positionning precision (m)\": \"Not applicable\", \"Need of KPI monotoring\": \"No Monitoring requested\", \"Monitoring frequency\": \"Not Applicable\", \"Need of data collection\": \"Venue\", \"Need of failure investigation\": \"Passive\", \"Mission Critical support\": \"Not Applicable\", \"Mobile Edge Cloud\": \"False\", \"Service activation date\": \"26/10/2026\", \"Service expiration date\": \"06/11/2026\"}",
+    "metadata": {
+      "expected_cfs": {
+        "Use case name": "Remote Robotic Surgery",
+        "Customer name": "Lucy Smith",
+        "Company name": "MedTech Solutions",
+        "Service Area (precise place)": "Dedicated section within the hospital",
+        "Location (country)": "UK",
+        "Area size (km)": 0.01,
+        "Description (summary)": "Remote robotic surgery with ultra-low latency and high reliability requirements for video streaming and haptic feedback.",
+        "Service type": "URLLC",
+        "5QI": 3,
+        "End Device": "Robotic surgery equipment, surgeon's console, monitoring devices",
+        "DeviceType": "Module",
+        "Deployment type": "Indoor only",
+        "Connection Type": "M2M",
+        "Extent Of 5g Deployment And Coverage": "Venue",
+        "Deployment range": "local",
+        "Estimated Network Max Latency (unit: ms)": [
+          0.5,
+          1.0
+        ],
+        "Low Jitter?": "true",
+        "Max End to End Latency (unit: ms)": 5,
+        "Delay tolerance": "ms",
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": [
+          5.0,
+          20.0
+        ],
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": [
+          5.0,
+          20.0
+        ],
+        "Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)": 10,
+        "Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)": 20,
+        "Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)": 40,
+        "Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)": 80,
+        "Max Supported Packet Size": 1500,
+        "Max number of terminals": 4,
+        "Max number of sessions": 4,
+        "Supported Device Velocity (km/h)": 0,
+        "Device density (device/km2)": 1000,
+        "Device Positionning precision (m)": "Not applicable",
+        "Need of KPI monotoring": "No Monitoring requested",
+        "Monitoring frequency": "Not Applicable",
+        "Need of data collection": "Venue",
+        "Need of failure investigation": "Passive",
+        "Mission Critical support": "Not Applicable",
+        "Mobile Edge Cloud": "False",
+        "Service activation date": "26/10/2026",
+        "Service expiration date": "06/11/2026"
+      },
+      "bounds": {
+        "Estimated Network Max Latency (unit: ms)": {
+          "min": 0.5,
+          "max": 1.0
+        },
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+          "min": 5.0,
+          "max": 20.0
+        },
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+          "min": 5.0,
+          "max": 20.0
+        }
+      }
+    },
+    "selection_reason": "Non-France country: UK"
+  },
+  {
+    "id": "54",
+    "input": "Hi there, our company manufactures autonomous vehicles and we're looking at connectivity options for our fleet. We have around 1000 cars operating across France, Germany, Belgium, Netherlands, Spain, Italy, Portugal, UK, and Switzerland. They need to communicate with each other directly for cooperative collision avoidance and platooning, where at least two vehicles maintain coordinated movement. The data exchanged is position, speed, radar, and lidar readings; no video. Each car sends and receives at roughly equal rates. These vehicles run in urban, suburban, and rural environments at highway speeds, so coverage matters. We'd want this as a permanent service, no planned end date.",
+    "target": "{\"Use case name\": \"Cooperative Collision Avoidance and Platooning\", \"Customer name\": \"John Doe\", \"Company name\": \"Renault\", \"Service Area (precise place)\": \"France, Germany, Belgium, Netherlands, Spain, Italy, Portugal, UK, Switzerland.\", \"Location (country)\": \"France, Germany, Belgium, Netherlands, Spain, Italy, Portugal, UK, Switzerland.\", \"Area size (km)\": 10000, \"Description (summary)\": \"Cooperative collision avoidance and platooning for autonomous vehicles exchanging non-video sensor data (position, speed, radar, lidar) in urban, suburban, and rural areas.\", \"Service type\": \"URLLC\", \"5QI\": 83, \"End Device\": \"Module\", \"DeviceType\": \"Module\", \"Deployment type\": \"Outdoor only\", \"Connection Type\": \"V2X\", \"Extent Of 5g Deployment And Coverage\": \"International\", \"Deployment range\": \"international\", \"Estimated Network Max Latency (unit: ms)\": [1.0, 5.0], \"Low Jitter?\": \"true\", \"Max End to End Latency (unit: ms)\": 10, \"Delay tolerance\": \"ms\", \"Uplink bit rate (traffic from one device towards the network) (mbit/s)\": [20.0, 50.0], \"Downlink bit rate (traffic from the network towards one device) (mbit/s)\": [20.0, 50.0], \"Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)\": 1, \"Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)\": 0.1, \"Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)\": 10000, \"Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)\": 1000, \"Max Supported Packet Size\": 1500, \"Max number of terminals\": 1000, \"Max number of sessions\": 1000, \"Supported Device Velocity (km/h)\": 130, \"Device density (device/km2)\": 10, \"Device Positionning precision (m)\": \"Not applicable\", \"Need of KPI monotoring\": \"No Monitoring requested\", \"Monitoring frequency\": \"Not Applicable\", \"Need of data collection\": \"Regional\", \"Need of failure investigation\": \"Passive\", \"Mission Critical support\": \"Not Applicable\", \"Mobile Edge Cloud\": \"False\", \"Service activation date\": \"15/09/2024\", \"Service expiration date\": \"01/01/2099\"}",
+    "metadata": {
+      "expected_cfs": {
+        "Use case name": "Cooperative Collision Avoidance and Platooning",
+        "Customer name": "John Doe",
+        "Company name": "Renault",
+        "Service Area (precise place)": "France, Germany, Belgium, Netherlands, Spain, Italy, Portugal, UK, Switzerland.",
+        "Location (country)": "France, Germany, Belgium, Netherlands, Spain, Italy, Portugal, UK, Switzerland.",
+        "Area size (km)": 10000,
+        "Description (summary)": "Cooperative collision avoidance and platooning for autonomous vehicles exchanging non-video sensor data (position, speed, radar, lidar) in urban, suburban, and rural areas.",
+        "Service type": "URLLC",
+        "5QI": 83,
+        "End Device": "Module",
+        "DeviceType": "Module",
+        "Deployment type": "Outdoor only",
+        "Connection Type": "V2X",
+        "Extent Of 5g Deployment And Coverage": "International",
+        "Deployment range": "international",
+        "Estimated Network Max Latency (unit: ms)": [
+          1.0,
+          5.0
+        ],
+        "Low Jitter?": "true",
+        "Max End to End Latency (unit: ms)": 10,
+        "Delay tolerance": "ms",
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": [
+          20.0,
+          50.0
+        ],
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": [
+          20.0,
+          50.0
+        ],
+        "Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)": 1,
+        "Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)": 0.1,
+        "Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)": 10000,
+        "Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)": 1000,
+        "Max Supported Packet Size": 1500,
+        "Max number of terminals": 1000,
+        "Max number of sessions": 1000,
+        "Supported Device Velocity (km/h)": 130,
+        "Device density (device/km2)": 10,
+        "Device Positionning precision (m)": "Not applicable",
+        "Need of KPI monotoring": "No Monitoring requested",
+        "Monitoring frequency": "Not Applicable",
+        "Need of data collection": "Regional",
+        "Need of failure investigation": "Passive",
+        "Mission Critical support": "Not Applicable",
+        "Mobile Edge Cloud": "False",
+        "Service activation date": "15/09/2024",
+        "Service expiration date": "01/01/2099"
+      },
+      "bounds": {
+        "Estimated Network Max Latency (unit: ms)": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+          "min": 20.0,
+          "max": 50.0
+        },
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+          "min": 20.0,
+          "max": 50.0
+        }
+      }
+    },
+    "selection_reason": "Non-France country: France, Germany, Belgium, Netherlands, Spain, Italy, Portugal, UK, Switzerland."
+  },
+  {
+    "id": "4",
+    "input": "Hi, I run a small energy company near Lannion, France. We have 5 generation units spread across roughly 10 km; solar panels, wind turbines, fuel cells, and a couple gas generators. Each one reports back to a central monitoring server with voltage, output, and temperature readings. Nothing huge data-wise, and the reporting doesn't need to be frequent. Reliability is what we care about, not speed. The server also needs to send configuration commands back to the units from time to time. All the equipment is stationary and sits outdoors.",
+    "target": "{\"Use case name\": \"Distributed Power Generation Equipment Monitoring\", \"Customer name\": \"Paul Duval\", \"Company name\": \"Greenelec\", \"Service Area (precise place)\": \"Near Lannion\", \"Location (country)\": \"France\", \"Area size (km)\": 10, \"Description (summary)\": \"Monitoring of distributed power generation equipment including solar, wind, fuel cells, and gas sources.\", \"Service type\": \"MIOT\", \"5QI\": 70, \"End Device\": \"Module\", \"DeviceType\": \"Module\", \"Deployment type\": \"Outdoor only\", \"Connection Type\": \"M2M\", \"Extent Of 5g Deployment And Coverage\": \"Highly Local\", \"Deployment range\": \"local\", \"Estimated Network Max Latency (unit: ms)\": [1.0, 10.0], \"Low Jitter?\": \"false\", \"Max End to End Latency (unit: ms)\": 100, \"Delay tolerance\": \"second\", \"Uplink bit rate (traffic from one device towards the network) (mbit/s)\": [0.6, 1.0], \"Downlink bit rate (traffic from the network towards one device) (mbit/s)\": [0.1, 1.0], \"Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)\": 0.01, \"Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)\": 0.001, \"Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)\": 0.5, \"Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)\": 0.05, \"Max Supported Packet Size\": 1500, \"Max number of terminals\": 10, \"Max number of sessions\": 10, \"Supported Device Velocity (km/h)\": 0, \"Device density (device/km2)\": 5, \"Device Positionning precision (m)\": \"Not applicable\", \"Need of KPI monotoring\": \"No Monitoring requested\", \"Monitoring frequency\": \"Not Applicable\", \"Need of data collection\": \"Highly Local\", \"Need of failure investigation\": \"Passive\", \"Mission Critical support\": \"Not Applicable\", \"Mobile Edge Cloud\": \"False\", \"Service activation date\": \"15/09/2025\", \"Service expiration date\": \"26/09/2025\"}",
+    "metadata": {
+      "expected_cfs": {
+        "Use case name": "Distributed Power Generation Equipment Monitoring",
+        "Customer name": "Paul Duval",
+        "Company name": "Greenelec",
+        "Service Area (precise place)": "Near Lannion",
+        "Location (country)": "France",
+        "Area size (km)": 10,
+        "Description (summary)": "Monitoring of distributed power generation equipment including solar, wind, fuel cells, and gas sources.",
+        "Service type": "MIOT",
+        "5QI": 70,
+        "End Device": "Module",
+        "DeviceType": "Module",
+        "Deployment type": "Outdoor only",
+        "Connection Type": "M2M",
+        "Extent Of 5g Deployment And Coverage": "Highly Local",
+        "Deployment range": "local",
+        "Estimated Network Max Latency (unit: ms)": [
+          1.0,
+          10.0
+        ],
+        "Low Jitter?": "false",
+        "Max End to End Latency (unit: ms)": 100,
+        "Delay tolerance": "second",
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": [
+          0.6,
+          1.0
+        ],
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": [
+          0.1,
+          1.0
+        ],
+        "Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)": 0.01,
+        "Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)": 0.001,
+        "Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)": 0.5,
+        "Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)": 0.05,
+        "Max Supported Packet Size": 1500,
+        "Max number of terminals": 10,
+        "Max number of sessions": 10,
+        "Supported Device Velocity (km/h)": 0,
+        "Device density (device/km2)": 5,
+        "Device Positionning precision (m)": "Not applicable",
+        "Need of KPI monotoring": "No Monitoring requested",
+        "Monitoring frequency": "Not Applicable",
+        "Need of data collection": "Highly Local",
+        "Need of failure investigation": "Passive",
+        "Mission Critical support": "Not Applicable",
+        "Mobile Edge Cloud": "False",
+        "Service activation date": "15/09/2025",
+        "Service expiration date": "26/09/2025"
+      },
+      "bounds": {
+        "Estimated Network Max Latency (unit: ms)": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+          "min": 0.6,
+          "max": 1.0
+        },
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+          "min": 0.1,
+          "max": 1.0
+        }
+      }
+    },
+    "selection_reason": "5QI coverage: 70"
+  },
+  {
+    "id": "108",
+    "input": "Hi, I'm working on a multiplayer AR game we're running in San Francisco. 100 players wearing AR glasses, walking around the city, interacting with each other and virtual objects in real time. Our game server sends 3D models, textures, and spatial audio to each player's glasses, so that direction eats most of the bandwidth. Players send back movement data, interactions, and voice chat, which is way lighter. Both directions need to feel instant though, or the game just doesn't work. Everyone's on foot outdoors.",
+    "target": "{\"Use case name\": \"Multiplayer Augmented Reality Game\", \"Customer name\": \"Emily Carter\", \"Company name\": \"ARVision\", \"Service Area (precise place)\": \"San Francisco\", \"Location (country)\": \"USA\", \"Area size (km)\": 121.4, \"Description (summary)\": \"A multiplayer augmented reality game with real-time interaction between players and the environment.\", \"Service type\": \"URLLC\", \"5QI\": 3, \"End Device\": \"AR Glasses\", \"DeviceType\": \"Smartphone\", \"Deployment type\": \"Outdoor only\", \"Connection Type\": \"M2H\", \"Extent Of 5g Deployment And Coverage\": \"City\", \"Deployment range\": \"local\", \"Estimated Network Max Latency (unit: ms)\": [10.0, 20.0], \"Low Jitter?\": \"true\", \"Max End to End Latency (unit: ms)\": 20, \"Delay tolerance\": \"ms\", \"Uplink bit rate (traffic from one device towards the network) (mbit/s)\": [0.5, 5.0], \"Downlink bit rate (traffic from the network towards one device) (mbit/s)\": [500.0, 5000.0], \"Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)\": 1, \"Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)\": 5, \"Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)\": 1000, \"Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)\": 5000, \"Max Supported Packet Size\": 1500, \"Max number of terminals\": 100, \"Max number of sessions\": 100, \"Supported Device Velocity (km/h)\": 5, \"Device density (device/km2)\": 100, \"Device Positionning precision (m)\": \"Not applicable\", \"Need of KPI monotoring\": \"No Monitoring requested\", \"Monitoring frequency\": \"Not Applicable\", \"Need of data collection\": \"Highly Local\", \"Need of failure investigation\": \"Passive\", \"Mission Critical support\": \"Not Applicable\", \"Mobile Edge Cloud\": \"False\", \"Service activation date\": \"01/01/2024\", \"Service expiration date\": \"15/02/2024\"}",
+    "metadata": {
+      "expected_cfs": {
+        "Use case name": "Multiplayer Augmented Reality Game",
+        "Customer name": "Emily Carter",
+        "Company name": "ARVision",
+        "Service Area (precise place)": "San Francisco",
+        "Location (country)": "USA",
+        "Area size (km)": 121.4,
+        "Description (summary)": "A multiplayer augmented reality game with real-time interaction between players and the environment.",
+        "Service type": "URLLC",
+        "5QI": 3,
+        "End Device": "AR Glasses",
+        "DeviceType": "Smartphone",
+        "Deployment type": "Outdoor only",
+        "Connection Type": "M2H",
+        "Extent Of 5g Deployment And Coverage": "City",
+        "Deployment range": "local",
+        "Estimated Network Max Latency (unit: ms)": [
+          10.0,
+          20.0
+        ],
+        "Low Jitter?": "true",
+        "Max End to End Latency (unit: ms)": 20,
+        "Delay tolerance": "ms",
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": [
+          0.5,
+          5.0
+        ],
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": [
+          500.0,
+          5000.0
+        ],
+        "Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)": 1,
+        "Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)": 5,
+        "Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)": 1000,
+        "Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)": 5000,
+        "Max Supported Packet Size": 1500,
+        "Max number of terminals": 100,
+        "Max number of sessions": 100,
+        "Supported Device Velocity (km/h)": 5,
+        "Device density (device/km2)": 100,
+        "Device Positionning precision (m)": "Not applicable",
+        "Need of KPI monotoring": "No Monitoring requested",
+        "Monitoring frequency": "Not Applicable",
+        "Need of data collection": "Highly Local",
+        "Need of failure investigation": "Passive",
+        "Mission Critical support": "Not Applicable",
+        "Mobile Edge Cloud": "False",
+        "Service activation date": "01/01/2024",
+        "Service expiration date": "15/02/2024"
+      },
+      "bounds": {
+        "Estimated Network Max Latency (unit: ms)": {
+          "min": 10.0,
+          "max": 20.0
+        },
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+          "min": 0.5,
+          "max": 5.0
+        },
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+          "min": 500.0,
+          "max": 5000.0
+        }
+      }
+    },
+    "selection_reason": "Non-France country: USA"
+  },
+  {
+    "id": "88",
+    "input": "Hi, I'm looking for connectivity for a precision agriculture project we have on farmland outside Rennes, France. We've got roughly 100,000 IoT sensors spread across several square kilometers of open fields; all stationary, all outdoors. Each one picks up soil moisture, temperature, and humidity, then sends a small data packet to our central server every 10 minutes. The server handles automated irrigation and occasionally pushes commands back to actuators in the field. The readings come in on a fixed 10-minute cycle so we can tolerate some delay, but the link does need to be reliable since it's controlling water flow to the crops.",
+    "target": "{\"Use case name\": \"Smart Agriculture Monitoring and Control\", \"Customer name\": \"Emily Carter\", \"Company name\": \"SmartGrid Solutions\", \"Service Area (precise place)\": \"Rennes\", \"Location (country)\": \"France\", \"Area size (km)\": 10, \"Description (summary)\": \"IoT sensors monitor environmental parameters, sending data every 10 minutes for analysis and automated irrigation control.\", \"Service type\": \"MIOT\", \"5QI\": 9, \"End Device\": \"IoT Sensor\", \"DeviceType\": \"Module\", \"Deployment type\": \"Outdoor only\", \"Connection Type\": \"M2M\", \"Extent Of 5g Deployment And Coverage\": \"Wide Area\", \"Deployment range\": \"local\", \"Estimated Network Max Latency (unit: ms)\": [10.0, 100.0], \"Low Jitter?\": \"true\", \"Max End to End Latency (unit: ms)\": 100, \"Delay tolerance\": \"ms\", \"Uplink bit rate (traffic from one device towards the network) (mbit/s)\": [0.1, 1.0], \"Downlink bit rate (traffic from the network towards one device) (mbit/s)\": [0.1, 1.0], \"Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)\": 0.001, \"Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)\": 0.001, \"Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)\": 1000, \"Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)\": 1000, \"Max Supported Packet Size\": 1500, \"Max number of terminals\": 100000, \"Max number of sessions\": 100000, \"Supported Device Velocity (km/h)\": 0, \"Device density (device/km2)\": 1000, \"Device Positionning precision (m)\": \"Not applicable\", \"Need of KPI monotoring\": \"No Monitoring requested\", \"Monitoring frequency\": \"Not Applicable\", \"Need of data collection\": \"Regional\", \"Need of failure investigation\": \"Passive\", \"Mission Critical support\": \"Not Applicable\", \"Mobile Edge Cloud\": \"False\", \"Service activation date\": \"15/09/2025\", \"Service expiration date\": \"26/09/2025\"}",
+    "metadata": {
+      "expected_cfs": {
+        "Use case name": "Smart Agriculture Monitoring and Control",
+        "Customer name": "Emily Carter",
+        "Company name": "SmartGrid Solutions",
+        "Service Area (precise place)": "Rennes",
+        "Location (country)": "France",
+        "Area size (km)": 10,
+        "Description (summary)": "IoT sensors monitor environmental parameters, sending data every 10 minutes for analysis and automated irrigation control.",
+        "Service type": "MIOT",
+        "5QI": 9,
+        "End Device": "IoT Sensor",
+        "DeviceType": "Module",
+        "Deployment type": "Outdoor only",
+        "Connection Type": "M2M",
+        "Extent Of 5g Deployment And Coverage": "Wide Area",
+        "Deployment range": "local",
+        "Estimated Network Max Latency (unit: ms)": [
+          10.0,
+          100.0
+        ],
+        "Low Jitter?": "true",
+        "Max End to End Latency (unit: ms)": 100,
+        "Delay tolerance": "ms",
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": [
+          0.1,
+          1.0
+        ],
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": [
+          0.1,
+          1.0
+        ],
+        "Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)": 0.001,
+        "Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)": 0.001,
+        "Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)": 1000,
+        "Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)": 1000,
+        "Max Supported Packet Size": 1500,
+        "Max number of terminals": 100000,
+        "Max number of sessions": 100000,
+        "Supported Device Velocity (km/h)": 0,
+        "Device density (device/km2)": 1000,
+        "Device Positionning precision (m)": "Not applicable",
+        "Need of KPI monotoring": "No Monitoring requested",
+        "Monitoring frequency": "Not Applicable",
+        "Need of data collection": "Regional",
+        "Need of failure investigation": "Passive",
+        "Mission Critical support": "Not Applicable",
+        "Mobile Edge Cloud": "False",
+        "Service activation date": "15/09/2025",
+        "Service expiration date": "26/09/2025"
+      },
+      "bounds": {
+        "Estimated Network Max Latency (unit: ms)": {
+          "min": 10.0,
+          "max": 100.0
+        },
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+          "min": 0.1,
+          "max": 1.0
+        },
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+          "min": 0.1,
+          "max": 1.0
+        }
+      }
+    },
+    "selection_reason": "Numeric diversity (dist=0.82)"
+  },
+  {
+    "id": "18",
+    "input": "Our company is based in Lannion, France. We're looking at connectivity options for tracking about 10,000 shipping containers. Each container would have sensors onboard reporting location, temperature, humidity, and events like door openings or hard impacts. They only need to send a small status update once per day; we almost never need to send anything back to them. There's no real time pressure on the data either, a few hours of delay is fine. The containers move at regular freight speeds and are always outdoors.",
+    "target": "{\"Use case name\": \"Container Tracking System\", \"Customer name\": \"Paul Duval\", \"Company name\": \"5GCOMP\", \"Service Area (precise place)\": \"Lannion\", \"Location (country)\": \"France\", \"Area size (km)\": 100, \"Description (summary)\": \"Monitors the location and status of shipping containers throughout their journey. Containers send periodic updates once per day.\", \"Service type\": \"MIOT\", \"5QI\": 10, \"End Device\": \"Module\", \"DeviceType\": \"Module\", \"Deployment type\": \"Outdoor only\", \"Connection Type\": \"M2M\", \"Extent Of 5g Deployment And Coverage\": \"City\", \"Deployment range\": \"local\", \"Estimated Network Max Latency (unit: ms)\": [60000.0, 86400000.0], \"Low Jitter? \": \"false\", \"Max End to End Latency (unit: ms)\": 2000, \"Delay tolerance\": \"day\", \"Uplink bit rate (traffic from one device towards the network) (mbit/s)\": [0.001, 1.0], \"Downlink bit rate (traffic from the network towards one device) (mbit/s)\": [0.001, 1.0], \"Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)\": 0.001, \"Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)\": 0.001, \"Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)\": 1, \"Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)\": 1, \"Max Supported Packet Size\": 1500, \"Max number of terminals\": 10000, \"Max number of sessions\": 10000, \"Supported Device Velocity (km/h)\": 100, \"Device density (device/km2)\": 100, \"Device Positionning precision (m)\": \"Not applicable\", \"Need of KPI monotoring\": \"No Monitoring requested\", \"Monitoring frequency\": \"Not Applicable\", \"Need of data collection\": \"Regional\", \"Need of failure investigation\": \"Passive\", \"Mission Critical support\": \"Not Applicable\", \"Mobile Edge Cloud\": \"False\", \"Service activation date\": \"15/09/2025\", \"Service expiration date\": \"26/09/2025\"}",
+    "metadata": {
+      "expected_cfs": {
+        "Use case name": "Container Tracking System",
+        "Customer name": "Paul Duval",
+        "Company name": "5GCOMP",
+        "Service Area (precise place)": "Lannion",
+        "Location (country)": "France",
+        "Area size (km)": 100,
+        "Description (summary)": "Monitors the location and status of shipping containers throughout their journey. Containers send periodic updates once per day.",
+        "Service type": "MIOT",
+        "5QI": 10,
+        "End Device": "Module",
+        "DeviceType": "Module",
+        "Deployment type": "Outdoor only",
+        "Connection Type": "M2M",
+        "Extent Of 5g Deployment And Coverage": "City",
+        "Deployment range": "local",
+        "Estimated Network Max Latency (unit: ms)": [
+          60000.0,
+          86400000.0
+        ],
+        "Low Jitter? ": "false",
+        "Max End to End Latency (unit: ms)": 2000,
+        "Delay tolerance": "day",
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": [
+          0.001,
+          1.0
+        ],
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": [
+          0.001,
+          1.0
+        ],
+        "Minimum Uplink bit rate (traffic from one device towards the network) (mbit/s)": 0.001,
+        "Minimum Downlink bit rate (traffic from the network towards one device) (mbit/s)": 0.001,
+        "Uplink bit rate per slice (total trafic from all devices towards the network) (mbit/s)": 1,
+        "Downlink bit rate per slice (total traffic from the network towards all devices) (mbit/s)": 1,
+        "Max Supported Packet Size": 1500,
+        "Max number of terminals": 10000,
+        "Max number of sessions": 10000,
+        "Supported Device Velocity (km/h)": 100,
+        "Device density (device/km2)": 100,
+        "Device Positionning precision (m)": "Not applicable",
+        "Need of KPI monotoring": "No Monitoring requested",
+        "Monitoring frequency": "Not Applicable",
+        "Need of data collection": "Regional",
+        "Need of failure investigation": "Passive",
+        "Mission Critical support": "Not Applicable",
+        "Mobile Edge Cloud": "False",
+        "Service activation date": "15/09/2025",
+        "Service expiration date": "26/09/2025"
+      },
+      "bounds": {
+        "Estimated Network Max Latency (unit: ms)": {
+          "min": 60000.0,
+          "max": 86400000.0
+        },
+        "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+          "min": 0.001,
+          "max": 1.0
+        },
+        "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+          "min": 0.001,
+          "max": 1.0
+        }
+      }
+    },
+    "selection_reason": "5QI coverage: 10"
+  }
+]

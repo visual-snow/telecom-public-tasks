@@ -1,0 +1,24 @@
+name: network_deployment
+axis: configuration
+description: >
+  Configure all 7 network components from scratch, boot the sandbox,
+  and pass live KPI measurements against use case requirements.
+
+capability: architectural_orchestration
+scoring_method: evi_live_kpi
+sandbox: open5gs
+
+difficulty_levels:
+  easy: Direct 5QI mapping, single service type
+  medium: Contextual inference required for service classification
+  hard: Multi-constraint with both 5QI and AMBR/GBR configuration
+
+forbidden_vocabulary:
+  - algorithm identifiers
+  - priority levels
+  - 5QI values
+
+relevant_specs:
+  - TS 23.501
+
+max_samples: 8
