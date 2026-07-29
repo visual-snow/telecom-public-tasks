@@ -27,7 +27,7 @@ own.
 
 ## Running Tasks with Inspect
 
-### Tasks Without a Sandbox
+### Running Tasks Without Docker
 
 `optimal_sla` needs nothing but an API key. Install the family's dependencies,
 then run it with `inspect eval` (by default all samples in the family will run;
@@ -48,7 +48,7 @@ uv run inspect eval src/optimal_sla/task.py@optimal_sla \
   -T dataset_path=src/optimal_sla/datasets/eval_subset.json
 ```
 
-### Tasks That Boot a Sandbox
+### Running Tasks with Docker
 
 `network_deployment` boots a Docker Compose stack of Open5GS and UERANSIM per
 sample, so it needs a running Docker daemon and will pull or build its images on
