@@ -4,7 +4,7 @@ The `ddos_incident` task converts the six single-shot `ddos_mitigation` samples 
 evolving incident an agent defends as an on-call carrier network engineer, through a real BGP
 mitigation console (Flowspec, RTBH, scrubber diversion) over the existing nftables dataplane. A
 seeded director drives a fixed five-phase timeline (~5.4 min wall) modeling a multi-stage
-booter campaign. Design: `docs/superpowers/specs/2026-07-10-long-horizon-ddos-incident-design.md`.
+booter campaign. Design: `docs/specs/2026-07-10-long-horizon-ddos-incident-design.md`.
 
 ## Why we converted the six-task suite
 

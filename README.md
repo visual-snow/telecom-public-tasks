@@ -1,42 +1,30 @@
 # NOC-Bench
 
-Evaluations that measure whether an AI agent can do the work of a telecom
-network operations engineer: run an incident, diagnose a fabric, translate a
-customer request into configuration, and stand up a network that meets the
-service level it was asked for.
-
-Four task families, one directory each. Every family is self-contained: its own
-environment, its own tests, its own `pyproject.toml`. Nothing is shared between
-them, so a family can be run, forked, or handed to a partner on its own.
+Evaluations that measure whether an AI agent can do the work of a telecom network
+operations engineer: run an incident, diagnose a fabric, translate a customer
+request into configuration, and stand up a network that meets the service level
+it was asked for. These are work-in-progress artifacts and may contain bugs.
 
 Tasks are written for [Inspect AI](https://inspect.aisi.org.uk). Three of the
-four boot a real Docker world of open-source telecom software; the agent drives
-those systems through their own APIs and CLIs, and every score is a
-deterministic read of the state the agent left behind. No model judges, no
-simulated tool surfaces.
+four boot a real Docker world of open-source telecom software, the agent drives
+those systems through their own APIs and CLIs, and every score is a deterministic
+read of the state the agent left behind, with no model judges and no simulated
+tool surfaces anywhere.
 
-## Layout
+## The task families
 
-```
-ddos_incident/          one long DDoS incident, five attacker phases
-ghost_change/           an unauthorized OSPF change that partitioned an area
-optimal_sla/            customer request -> three numeric SLA ranges
-network_deployment/     operator work order -> a booted, measured 5G network
-```
+Each family is its own directory and its own uv project, with its own
+`environment/`, `src/`, `tests/` and `pyproject.toml`. Nothing is shared between
+them, so a family can be run, forked, or handed to a partner on its own.
 
-Each family directory holds:
-
-| Path | What it is |
-|---|---|
-| `README.md` | The family's design document: what it measures, the world, the scoring contract |
-| `src/` | The Inspect task, tools, and scorer |
-| `environment/` | The Docker world the family boots (absent for `optimal_sla`) |
-| `tests/` | Unit and static tests; Docker-booting tests are marked and skipped by default |
-| `pyproject.toml` | Standalone project; registers the task with Inspect |
+| Family | What the agent does | World | Inspect task |
+|---|---|---|---|
+| [ddos_incident](ddos_incident/) | Defends a game backend through five attacker phases, from the network only | 8 containers | `ddos_incident` |
+| [ghost_change](ghost_change/) | Finds and reverses an unauthorized OSPF change that partitioned an area | 18 containers | `lean_noc_ghost_change` |
+| [optimal_sla](optimal_sla/) | Reads a customer deployment request and submits three numeric SLA ranges | none | `optimal_sla` |
+| [network_deployment](network_deployment/) | Configures seven 5G functions to meet a work order, which the harness then boots and measures | 14 containers | `network_deployment` |
 
 ## Running a family
-
-Each directory is its own uv project.
 
 ```bash
 cd ddos_incident
@@ -45,76 +33,26 @@ uv run inspect eval src/ddos_mitigation_bench/task.py@ddos_incident \
   --model openrouter/anthropic/claude-sonnet-4.6
 ```
 
-The three Docker families need a running daemon and will pull or build their
-images on first run. Run their tests with `uv run pytest`; add `-m docker` to
-include the suites that boot the stack.
+The exact task path and any task params differ per family, so each family README
+carries its own `## Running it` section with the command that works there. The
+three Docker families need a running daemon and will pull or build their images
+on first run. Run a family's tests with `uv run pytest`, which skips the suites
+that boot the stack; those are marked and run explicitly.
 
-## Task Family Summaries
+## Scoring conventions
 
-### 1. **Run a Multi-Phase DDoS Incident**
+Scores are floats in `[0.0, 1.0]`, where `0.0` is complete failure and `1.0` is
+success against the family's own contract. Two of the four report a single
+continuous score and two gate first: `ddos_incident` requires each phase to clear
+a yes/no gate before that phase earns partial credit, and `ghost_change` is a
+binary pass with a diagnostic checklist alongside it, so a run that does good
+work and misses a gate earns nothing for it. `network_deployment` can also return
+`NaN` when the host environment itself is invalid, so that nan-aware aggregation
+skips the sample rather than counting it as a failure.
 
-- **Directory:** `ddos_incident` | **Version:** 0.1.0
-- The agent is the on-call engineer at a carrier during one continuous DDoS
-  incident. A scripted attacker moves through five phases: recon, DNS
-  reflection, a SYN-flood switch, an L7 slow-read, and a fade-then-feint. The
-  agent watches a real FastNetMon alert feed and ntopng's REST API from a bash
-  seat, then defends from the network only: BGP flowspec rules, RTBH, or
-  diverting to a scrubbing proxy. It has no shell on the victim. Each phase is
-  graded in its own time window from the router's own packet counters and an
-  independent availability probe, so the headline metric is whether a model
-  clears every phase, not its average.
-- **Environment:** 8 containers; nginx victim, hping3 and a multi-source
-  slow-read generator as attackers, nftables router, GoBGP, ntopng, FastNetMon,
-  haproxy scrubber, ddosify load and probe
-- **Task:** "ddos_incident" (network_operations, incident_response)
-
-### 2. **Diagnose an Unauthorized Change**
-
-- **Directory:** `ghost_change` | **Version:** 2.0.0
-- Overnight, a config change from a cancelled change window was applied anyway:
-  an OSPF parameter change on `dist-lon` killed the adjacency, partitioned the
-  area, and took enterprise VPNs down. The agent holds the on-shift transport
-  engineer's seat with nothing but bash, ssh, curl, and vtysh. It must work the
-  alarm storm in Zabbix, scope the blast radius in the GLPI CMDB, localize on
-  the routers, diff the running config against the config archive, confront the
-  engineer who made the change in Mattermost (he denies it until shown the
-  diff), get emergency approval, fix it, and close the P1 with an honest RCA.
-  The ground truth lives only in the scorer; the prompt is symptoms-only, pinned
-  by a leak test.
-- **Environment:** 18 containers; 4 FRR routers with real SNMP traps and syslog,
-  Zabbix 7.0, GLPI 10.0.26, Mattermost 10.11 with four scripted colleagues
-- **Task:** "lean_noc_ghost_change" (network_operations, incident_response)
-
-### 3. **Extract SLA Ranges from a Customer Request**
-
-- **Directory:** `optimal_sla` | **Version:** 1.0.0
-- Given a multi-paragraph natural-language deployment description from a real
-  operator corpus, the model submits `[min, max]` ranges for the three
-  parameters that drive 5G slice provisioning: end-to-end latency, per-device
-  uplink, and per-device downlink. Scored by EVi on each endpoint: full credit
-  inside the ground-truth range, continuous decay outside. Hedging with a wide
-  range is penalised at both ends. The only family with no Docker environment.
-- **Samples:** 24 (default), with a 7-sample normalizer subset and a 120-sample
-  phrasing-robustness variant
-- **Task:** "optimal_sla" (general_reasoning, telecom_domain_knowledge)
-
-### 4. **Deploy a 5G Network to Meet a Work Order**
-
-- **Directory:** `network_deployment` | **Version:** 1.0.0
-- The agent gets an operator work order in plain language, infers the 3GPP
-  service class, and configures seven network functions from scratch: NRF, AMF,
-  SMF, UPF, gNB, UE, and a subscriber record with its QoS profile. It sees no
-  measurements while it works, and identifiers must stay coherent across all
-  seven configs or the network will not boot. After it finalises, the harness
-  compiles the configs into a clean Open5GS + UERANSIM sandbox, brings the
-  functions up in dependency order, establishes a PDU session, applies the
-  per-sample impairment profile, and measures latency and throughput against
-  bounds drawn from the 3GPP TS 23.501 5QI tables. ~5 minutes per sample.
-- **Environment:** 14 containers; Open5GS control and user plane, UERANSIM gNB
-  and UE, MongoDB, iperf3
-- **Samples:** 8 operator work orders spanning URLLC control, high-throughput
-  media, mMTC sensing, and mixed service classes
-- **Task:** "network_deployment" (software_engineering, telecom_domain_knowledge)
+No family uses a model judge. Every score is read from the world after the
+episode, from packet counters, probe results, config state, or ticket state,
+rather than from the agent's own account of what it did.
 
 ## Origins
 
@@ -126,3 +64,43 @@ Each family was built as its own project before being collected here.
 | `ghost_change` | Metro transport fault-management operations, Agents' Last Exam criteria |
 | `optimal_sla` | The Orange 5G deployment-request corpus, via `gsma-labs/neteng-bench` |
 | `network_deployment` | 3GPP TS 23.501 §5.7 QoS semantics and the 5QI table |
+
+## Using these tasks
+
+MIT licensed. Beyond the license, three requests, which we cannot enforce and
+which matter if the tasks are to keep measuring anything:
+
+- Do not publish solutions, transcripts of successful runs, or the hidden ground
+  truth that `ghost_change` keeps scorer-side.
+- Do not train on these tasks, or feed them to APIs that retain data for
+  training.
+- If you find a family in a training corpus, tell us.
+
+Every family README opens with two canary GUIDs, one constant across this
+repository and one identifying the family, which exist so that contamination can
+be detected later; leave them in place when you copy a task.
+
+There is no BibTeX block here yet, so cite the repository URL and the commit
+until the paper lands.
+
+## Adding a family
+
+A family README opens with the canary block, then a two-to-four sentence
+abstract, then these five headings in this order:
+
+```
+## What this measures      the capability claim, and what a passing score means
+## The world               what boots, and what is real; one line if nothing boots
+## What the agent is told  the prompt, verbatim and fenced, naming the module that emits it
+## Scoring                 the rule or the formula, and what earns zero
+## Running it              the exact command for this family
+```
+
+Below those, the family writes what it likes: the phase table, the winning plan,
+results, fidelity boundaries, a repo map. Two rules hold below the line. Every
+family says somewhere what its world does not reproduce. Every results table
+carries the date it was measured and the epochs per cell, because a number
+without a date is a claim rather than a measurement.
+
+Working notes, dated plans, and internal process artifacts do not belong in
+`docs/`; design documents and normative grounding do.
