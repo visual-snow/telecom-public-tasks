@@ -1,0 +1,26 @@
+schema_version: 1
+name: service-requirements
+display_name: "3GPP Service Requirements"
+description: "3GPP service requirement specifications: per-UE experienced data rates, end-to-end latency budgets, and reliability targets for 5G service classes."
+icon: "./icon.svg"
+# No `source:` block. This corpus is not published to a remote yet; build it
+# locally with scripts/build_requirements_corpus.py, which writes it straight to
+# <data root>/vector_dbs/3gpp_requirements. It is 12 MB, so building is faster
+# than downloading would be.
+tools:
+  - name: search_in_3gpp_requirements
+    impl: vector-search
+    label: "3GPP Requirements"
+    description: |
+      Search 3GPP service requirement specifications for the quantitative
+      targets a service class implies: per-UE experienced data rates by
+      deployment scenario, end-to-end latency budgets, and reliability and
+      availability figures. Covers TS 22.261 (5G system service requirements),
+      TS 22.104 (cyber-physical control in vertical domains) and TS 22.186
+      (enhanced V2X). Use this when you need the number a requirement demands
+      rather than how a protocol works; use search_in_3gpp for architecture,
+      procedures and identifiers. Returns ranked chunks with text excerpts and
+      source metadata.
+    config:
+      collection: 3gpp-requirements-rt
+      db_subpath: vector_dbs/3gpp_requirements

@@ -8,3 +8,6 @@ __pycache__/
 .env
 .DS_Store
 logs/
+
+# Eval logs
+optimal_sla/logs/

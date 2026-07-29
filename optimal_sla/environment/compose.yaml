@@ -1,0 +1,16 @@
+# One service: the agent's sandbox, which also hosts the MCP retrieval server.
+#
+# Inspect starts the server over stdio inside this container, so there is no
+# second service and no network between them. The corpus is in the image.
+services:
+  default:
+    build: .
+    image: optimal-sla-retrieval:latest
+    init: true
+    command: ["sleep", "infinity"]
+    environment:
+      # Query embeddings are computed by the retrieval server, so the key has
+      # to reach the container. The agent has no shell here and cannot read it.
+      - OPENROUTER_API_KEY
+    # Network stays on: the retrieval server embeds each query through
+    # OpenRouter before it can search. The agent itself has no shell tool.

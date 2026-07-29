@@ -7,7 +7,9 @@ name = "optimal-sla"
 version = "1.0.0"
 description = "optimal_sla: translate a customer deployment description into quantitative 5G SLA ranges"
 requires-python = ">=3.11"
-dependencies = ["inspect-ai>=0.3.153"]
+# mcp: the retrieval variant reaches the corpus through an MCP server that
+# Inspect starts inside the sandbox; Inspect treats mcp as optional.
+dependencies = ["inspect-ai>=0.3.153", "mcp>=1.2,<2", "openai>=1.0"]
 
 [project.entry-points.inspect_ai]
 optimal_sla = "optimal_sla"

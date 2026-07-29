@@ -1,0 +1,24 @@
+schema_version: 1
+name: etsi
+display_name: "ETSI"
+description: "ETSI deliverables (EN/ES/GR/GS/SR/TR/TS) plus the NFV and MEC Industry Specification Groups — European telecom standards covering NFV MANO and SOL APIs, Multi-access Edge Computing, and broad ETSI specifications and reports."
+icon: "./icon.svg"
+homepage: "https://huggingface.co/datasets/GSMA/vector_databases"
+source:
+  type: huggingface
+  repo: GSMA/vector_databases
+  subpath: etsi
+  approx_bytes: 20_000_000_000
+tools:
+  - name: search_in_etsi
+    impl: vector-search
+    label: "ETSI"
+    description: |
+      Search ETSI standards and deliverables. Use for ETSI material: NFV
+      (MANO architecture, SOL002/003/005/009 OpenAPI interfaces), Multi-
+      access Edge Computing (MEC), and ETSI specifications, group reports
+      and standards across deliverable types (EN, ES, GR, GS, SR, TR, TS).
+      Returns ranked chunks with text excerpts and source metadata.
+    config:
+      collection: etsi-rt
+      db_subpath: vector_dbs/etsi

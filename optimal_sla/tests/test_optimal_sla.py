@@ -179,9 +179,22 @@ def test_normalize_sample_uses_no_rag_prompt_by_default() -> None:
     assert SYSTEM_PROMPT.split("{country}")[0] in system_msg.text
 
 
-def test_optimal_sla_rag_mode_fails_loudly() -> None:
-    with pytest.raises(ValueError, match="RAG mode is not ported"):
-        optimal_sla(use_rag=True)
+def test_optimal_sla_rag_mode_attaches_retrieval_and_a_sandbox() -> None:
+    task = optimal_sla(use_rag=True)
+    assert task.sandbox is not None
+    assert task.metadata["retrieval"] is True
+
+
+def test_optimal_sla_default_mode_has_no_sandbox() -> None:
+    task = optimal_sla()
+    assert task.sandbox is None
+    assert task.metadata["retrieval"] is False
+
+
+def test_rag_mode_raises_the_message_limit() -> None:
+    # An episode that runs out of turns mid-lookup is not a measurement of the
+    # answer, so retrieval gets more room than the closed-book variant.
+    assert optimal_sla(use_rag=True).message_limit > optimal_sla().message_limit
 
 
 def _state_with_completion(

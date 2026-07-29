@@ -1,0 +1,24 @@
+schema_version: 1
+name: gsma
+display_name: "GSMA"
+description: "Curated GSMA-published documents on eSIM/RSP, IPX/GRX, RCS, Open Gateway/CAMARA, Mobile Connect, NESAS, fraud and security guidance."
+icon: "./icon.svg"
+homepage: "https://huggingface.co/datasets/GSMA/vector_databases"
+source:
+  type: huggingface
+  repo: GSMA/vector_databases
+  subpath: gsma
+  approx_bytes: 2_400_000_000
+tools:
+  - name: search_in_gsma
+    impl: vector-search
+    label: "GSMA"
+    description: |
+      Search GSMA-published documents. Use for GSMA material: eSIM / RSP
+      (SGP.21 / SGP.22 / SGP.32), IPX / GRX, RCS, Open Gateway / CAMARA,
+      Mobile Connect, NESAS, fraud and security guidance, and operator-
+      facing commercial frameworks. Returns ranked chunks with text
+      excerpts and source metadata.
+    config:
+      collection: gsma-rt
+      db_subpath: vector_dbs/gsma

@@ -1,0 +1,26 @@
+schema_version: 1
+name: camara
+display_name: "CAMARA"
+description: "CAMARA Project network APIs (GSMA Open Gateway): standardized, OpenAPI-defined service APIs for device and network capabilities — location, SIM swap, number verification, quality-on-demand, device status, carrier billing, edge cloud, and consent management."
+icon: "./icon.svg"
+homepage: "https://huggingface.co/datasets/GSMA/vector_databases"
+source:
+  type: huggingface
+  repo: GSMA/vector_databases
+  subpath: camara
+  approx_bytes: 70_000_000
+tools:
+  - name: search_in_camara
+    impl: vector-search
+    label: "CAMARA"
+    description: |
+      Search CAMARA Project API definitions (GSMA Open Gateway). Use for
+      standardized network APIs: Device Location / Visit Location, SIM
+      Swap / Device Swap, Number Verification, Quality on Demand (QoD),
+      Device Status / Reachability / Roaming, Carrier Billing, Edge Cloud /
+      Edge Application Management, Connectivity Insights, and Consent
+      Management — including OpenAPI endpoints, request/response schemas,
+      and scopes. Returns ranked chunks with text excerpts and metadata.
+    config:
+      collection: camara-rt
+      db_subpath: vector_dbs/camara

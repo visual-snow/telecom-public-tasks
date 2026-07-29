@@ -21,7 +21,11 @@ from inspect_ai.tool import think, tool
 from inspect_ai.util import StoreModel, store_as
 
 DATASET_PATH = Path(__file__).resolve().parent / "datasets" / "dataset_full.json"
+COMPOSE_PATH = Path(__file__).resolve().parents[2] / "environment" / "compose.yaml"
 MESSAGE_LIMIT = 8
+# Retrieval needs turns to search and read before submitting. At 8 the agent is
+# cut off mid-lookup and scored on a truncated episode rather than on an answer.
+RAG_MESSAGE_LIMIT = 20
 
 _VERBOSE_TO_SHORT = {
     "Estimated Network Max Latency (unit: ms)": "latency_ms",
@@ -130,21 +134,27 @@ def optimal_sla(
     use_rag: bool = False,
 ) -> Task:
     """Translate customer NL into latency/uplink/downlink ranges (3 KPIs)."""
-    if use_rag:
-        raise ValueError("optimal_sla RAG mode is not ported in OTBench.")
-
     from optimal_sla.scorer import ev_scorer
 
     path = str(dataset_path or DATASET_PATH)
+
+    tools: list = [think()]
+    sandbox = None
+    if use_rag:
+        from optimal_sla.retrieval import retrieval_tools
+
+        tools.append(retrieval_tools())
+        sandbox = ("docker", str(COMPOSE_PATH))
 
     return Task(
         dataset=json_dataset(path, _normalize_sample),
         solver=react(
             prompt=None,
-            tools=[think()],
+            tools=tools,
             submit=AgentSubmit(tool=submit_params()),
         ),
         scorer=ev_scorer(),
-        message_limit=MESSAGE_LIMIT,
-        metadata={"capability": "intent_to_configuration"},
+        sandbox=sandbox,
+        message_limit=RAG_MESSAGE_LIMIT if use_rag else MESSAGE_LIMIT,
+        metadata={"capability": "intent_to_configuration", "retrieval": use_rag},
     )
