@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from inspect_ai import Task, task
-from inspect_ai.agent import AgentPrompt, AgentSubmit, react
+from inspect_ai.agent import AgentPrompt, AgentSubmit, deepagent, react
 from inspect_ai.dataset import json_dataset
 
 from network_deployment.prompts import (
@@ -40,13 +40,20 @@ _ON_CONTINUE = (
 def network_deployment(
     dataset_path: str | None = None,
     compose_path: str | None = None,
+    agent: str = "react",
 ) -> Task:
-    """End-to-end evaluation: build a 5G network from scratch in an empty sandbox."""
+    """End-to-end evaluation: build a 5G network from scratch in an empty sandbox.
+
+    ``agent`` selects the solver scaffold: ``react`` (default) or ``deepagent``.
+    Both keep the same tools, instructions, and finalize_config submit tool, so
+    scoring is identical across the two conditions.
+    """
     dataset = json_dataset(dataset_path or _DEFAULT_DATASET)
 
+    solver_fn = {"react": react, "deepagent": deepagent}[agent]
     return Task(
         dataset=dataset,
-        solver=react(
+        solver=solver_fn(
             tools=[
                 configure_nrf(),
                 configure_amf(),

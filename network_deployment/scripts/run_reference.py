@@ -36,8 +36,10 @@ OPC = "E8ED289DEBA952E4283B54E88E6183CA"
 
 # The IMSI's own prefix: MCC 999, MNC 70. Choosing anything else leaves the UE
 # outside the network it is attaching to, which is the failure that zeroed
-# every sample of the first measured run.
-MCC, MNC = "999", "70"
+# every sample of the first measured run. Override to probe the failure rung
+# of the ladder (e.g. REF_MCC=001 REF_MNC=01 should score 0.000).
+MCC = __import__("os").environ.get("REF_MCC", "999")
+MNC = __import__("os").environ.get("REF_MNC", "70")
 
 TAC = 1
 SST, SD = 1, "000001"

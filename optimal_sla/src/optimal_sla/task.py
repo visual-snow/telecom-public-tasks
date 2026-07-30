@@ -14,7 +14,7 @@ keep the install light.
 from pathlib import Path
 
 from inspect_ai import Task, task
-from inspect_ai.agent import AgentSubmit, react
+from inspect_ai.agent import AgentSubmit, deepagent, react
 from inspect_ai.dataset import Sample, json_dataset
 from inspect_ai.model import ChatMessageSystem, ChatMessageUser
 from inspect_ai.tool import think, tool
@@ -132,8 +132,13 @@ def submit_params():
 def optimal_sla(
     dataset_path: str | None = None,
     use_rag: bool = False,
+    agent: str = "react",
 ) -> Task:
-    """Translate customer NL into latency/uplink/downlink ranges (3 KPIs)."""
+    """Translate customer NL into latency/uplink/downlink ranges (3 KPIs).
+
+    ``agent`` selects the solver scaffold: ``react`` (default) or ``deepagent``.
+    Both submit through ``submit_params`` so scoring is identical.
+    """
     from optimal_sla.scorer import ev_scorer
 
     path = str(dataset_path or DATASET_PATH)
@@ -146,13 +151,18 @@ def optimal_sla(
         tools.append(retrieval_tools())
         sandbox = ("docker", str(COMPOSE_PATH))
 
-    return Task(
-        dataset=json_dataset(path, _normalize_sample),
-        solver=react(
+    if agent == "deepagent":
+        solver = deepagent(tools=tools, submit=AgentSubmit(tool=submit_params()))
+    else:
+        solver = react(
             prompt=None,
             tools=tools,
             submit=AgentSubmit(tool=submit_params()),
-        ),
+        )
+
+    return Task(
+        dataset=json_dataset(path, _normalize_sample),
+        solver=solver,
         scorer=ev_scorer(),
         sandbox=sandbox,
         message_limit=RAG_MESSAGE_LIMIT if use_rag else MESSAGE_LIMIT,
