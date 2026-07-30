@@ -24,7 +24,3 @@ A score of `NaN` means the run did not measure anything, because the host
 environment was invalid rather than because the agent failed. Nan-aware
 aggregation skips those samples.
 
-## Expertise
-
-The domains a task draws on, listed on each task in the family READMEs:
-`general_reasoning`, `software_engineering`, `telecom_domain_knowledge`.

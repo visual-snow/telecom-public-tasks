@@ -68,32 +68,6 @@ Each family's tests run from its own directory. `uv run pytest` runs the unit
 suites; the suites that boot a stack carry the `docker` marker and are skipped by
 default.
 
-## License
-
-This repo is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
-
-In addition to this license we informally request that people take reasonable
-steps to keep these tasks out of LLM training data and avoid overfitting,
-including:
-
-1. Avoiding publishing un-protected solutions to these tasks, including
-   transcripts of successful runs and any ground truth a family keeps
-   scorer-side.
-2. Avoiding providing evaluation material to APIs or services that may use the
-   material for training.
-3. Not using this evaluation material to train or otherwise improve the abilities
-   of frontier models, except as part of the intended use-case.
-
-Every family README opens with two canary GUIDs, one constant across this
-repository and one identifying the family, so that contamination can be detected
-later. Please leave them in place when you copy a task. If you find a family in a
-training corpus, please let us know.
-
-## Citing this Work
-
-There is no BibTeX entry for this suite yet. Please cite the repository URL and
-the commit until the paper lands.
-
 # Task Family Summaries
 ## Extract SLA Ranges from a Customer Request
 Subdirectory: `optimal_sla`
@@ -113,8 +87,6 @@ the ground truth still loses credit at both endpoints.
 24 samples.
 
 _For more information, see [Extract SLA Ranges from a Customer Request](./optimal_sla)._
-#### Task Variants
-- `dataset_full`
 
 ## Configure a Private 5G Standalone Network
 Subdirectory: `network_deployment`
@@ -138,20 +110,6 @@ latency and throughput against bounds drawn from 3GPP TS 23.501. About five
 minutes per sample.
 
 _For more information, see [Configure a Private 5G Standalone Network](./network_deployment)._
-#### Task Variants
-
-All eight variants share the same instructions, tools, and scoring; they differ
-in the work order the agent receives and in the hidden QoS bounds it is
-measured against.
-
-- `air-quality-sensor-network`
-- `drone-fire-surveillance`
-- `energy-distributed-generation-monitoring`
-- `greenhouse-environment-monitoring`
-- `hospital-surgery-robot`
-- `remote-sanitation-truck-fleet`
-- `stadium-interactive-audience-app`
-- `underwater-rov-fleet`
 
 ## All Tasks
 
@@ -186,3 +144,24 @@ their own repositories. They return when they are ready.
 through `gsma-labs/neteng-bench`. `network_deployment` derives from 3GPP TS
 23.501 §5.7 QoS semantics and the 5QI table. Both families were built as their
 own projects before being collected here.
+
+## License
+
+This repo is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+
+In addition to this license we informally request that people take reasonable
+steps to keep these tasks out of LLM training data and avoid overfitting,
+including:
+
+1. Avoiding publishing un-protected solutions to these tasks, including
+   transcripts of successful runs and any ground truth a family keeps
+   scorer-side.
+2. Avoiding providing evaluation material to APIs or services that may use the
+   material for training.
+3. Not using this evaluation material to train or otherwise improve the abilities
+   of frontier models, except as part of the intended use-case.
+
+Every family README opens with two canary GUIDs, one constant across this
+repository and one identifying the family, so that contamination can be detected
+later. Please leave them in place when you copy a task. If you find a family in a
+training corpus, please let us know.
