@@ -17,8 +17,7 @@ from inspect_ai import Task, task
 from inspect_ai.agent import AgentSubmit, deepagent, react
 from inspect_ai.dataset import Sample, json_dataset
 from inspect_ai.model import ChatMessageSystem, ChatMessageUser
-from inspect_ai.tool import think, tool
-from inspect_ai.util import StoreModel, store_as
+from inspect_ai.tool import think
 
 DATASET_PATH = Path(__file__).resolve().parent / "datasets" / "dataset_full.json"
 COMPOSE_PATH = Path(__file__).resolve().parents[2] / "environment" / "compose.yaml"
@@ -27,11 +26,6 @@ MESSAGE_LIMIT = 8
 # cut off mid-lookup and scored on a truncated episode rather than on an answer.
 RAG_MESSAGE_LIMIT = 20
 
-_VERBOSE_TO_SHORT = {
-    "Estimated Network Max Latency (unit: ms)": "latency_ms",
-    "Uplink bit rate (traffic from one device towards the network) (mbit/s)": "uplink_mbps",
-    "Downlink bit rate (traffic from the network towards one device) (mbit/s)": "downlink_mbps",
-}
 _EXPECTED_BOUND_KEYS = frozenset({"latency_ms", "uplink_mbps", "downlink_mbps"})
 
 SYSTEM_PROMPT = """\
@@ -53,18 +47,9 @@ latency: [min, max], uplink: [min, max], downlink: [min, max]"""
 
 
 def _normalize_sample(record: dict) -> Sample:
-    """Build a Sample, collapsing verbose 3GPP bound keys to short keys.
-
-    ``dataset_full.json`` already uses short names; the collapse keeps external
-    datasets passed via ``dataset_path`` working when they key bounds by full
-    3GPP names. The scorer reads the short keys.
-    """
+    """Build a Sample, validating the bounds the scorer will read."""
     metadata = dict(record.get("metadata", {}))
-    bounds = metadata.get("bounds", {})
-    metadata["bounds"] = {
-        _VERBOSE_TO_SHORT.get(key, key): value for key, value in bounds.items()
-    }
-    if set(metadata["bounds"]) != _EXPECTED_BOUND_KEYS:
+    if set(metadata.get("bounds", {})) != _EXPECTED_BOUND_KEYS:
         raise ValueError(
             f"Sample {record.get('id')!r} has invalid SLA bounds: "
             f"{sorted(metadata['bounds'])}"
@@ -83,50 +68,16 @@ def _normalize_sample(record: dict) -> Sample:
     )
 
 
-class Submission(StoreModel):
-    latency_ms: list[float] | None = None
-    uplink_mbps: list[float] | None = None
-    downlink_mbps: list[float] | None = None
-    submitted: bool = False
-
-
-@tool
-def submit_params():
-    async def execute(answer: str) -> str:
-        """Submit the final SLA parameter ranges.
-
-        Args:
-            answer: Final ranges in the exact format
-                ``latency: [min, max], uplink: [min, max], downlink: [min, max]``.
-        """
-        from optimal_sla.scorer import (  # noqa: PLC0415
-            _parse_submission,
-        )
-
-        parsed = _parse_submission(answer)
-        if parsed is None:
-            return (
-                "Error: answer must match "
-                "'latency: [min, max], uplink: [min, max], downlink: [min, max]'."
-            )
-        for param, values in parsed.items():
-            lo, hi = values
-            if lo < 0 or hi < 0:
-                return f"Error: {param} bounds must be non-negative."
-            if lo > hi:
-                return f"Error: {param} min must be <= max."
-
-        submission = store_as(Submission)
-        submission.latency_ms = parsed["latency_ms"]
-        submission.uplink_mbps = parsed["uplink_mbps"]
-        submission.downlink_mbps = parsed["downlink_mbps"]
-        submission.submitted = True
-        return (
-            f"latency: {submission.latency_ms}, uplink: {submission.uplink_mbps}, "
-            f"downlink: {submission.downlink_mbps}"
-        )
-
-    return execute
+# The default submit tool renamed, so the system prompt keeps addressing
+# ``submit_params``. React copies the submitted answer into
+# ``state.output.completion``, which is the only surface the scorer reads.
+SUBMIT = AgentSubmit(
+    name="submit_params",
+    description=(
+        "Submit the final SLA parameter ranges as one string in the exact "
+        "format 'latency: [min, max], uplink: [min, max], downlink: [min, max]'."
+    ),
+)
 
 
 @task
@@ -153,13 +104,9 @@ def optimal_sla(
         sandbox = ("docker", str(COMPOSE_PATH))
 
     if agent == "deepagent":
-        solver = deepagent(tools=tools, submit=AgentSubmit(tool=submit_params()))
+        solver = deepagent(tools=tools, submit=SUBMIT)
     else:
-        solver = react(
-            prompt=None,
-            tools=tools,
-            submit=AgentSubmit(tool=submit_params()),
-        )
+        solver = react(prompt=None, tools=tools, submit=SUBMIT)
 
     return Task(
         dataset=json_dataset(path, _normalize_sample),

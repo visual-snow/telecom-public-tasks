@@ -1,7 +1,7 @@
 """EVi scorer for range-based parameter translation tasks.
 
-Solver-agnostic: scores from state.output.completion text only.
-Works identically for react agent and human_cli solvers.
+Scores from ``state.output.completion`` only: the react/deepagent submit tool
+places the submitted answer there, so no other surface needs parsing.
 """
 
 from __future__ import annotations
@@ -53,45 +53,6 @@ def _parse_submission(text: str) -> Ranges | None:
     return ranges
 
 
-def _submission_from_store(state: TaskState) -> Ranges | None:
-    """Read the tool submission first; text parsing is only a human-cli fallback."""
-    from optimal_sla.task import Submission
-
-    store = state.store_as(Submission)
-    if getattr(store, "submitted", False) is not True:
-        return None
-    ranges = {
-        "latency_ms": store.latency_ms,
-        "uplink_mbps": store.uplink_mbps,
-        "downlink_mbps": store.downlink_mbps,
-    }
-    if any(values is None for values in ranges.values()):
-        return None
-    return ranges  # type: ignore[return-value]
-
-
-def _candidate_texts(state: TaskState) -> list[str]:
-    """Return text surfaces that may contain a fallback range answer."""
-    texts = [state.output.completion]
-    for message in getattr(state, "messages", []) or []:
-        texts.append(str(getattr(message, "text", getattr(message, "content", ""))))
-        for tool_call in getattr(message, "tool_calls", []) or []:
-            view = getattr(tool_call, "view", None)
-            texts.append(str(getattr(view, "content", "")))
-            arguments = getattr(tool_call, "arguments", {})
-            if isinstance(arguments, dict):
-                texts.extend(str(value) for value in arguments.values())
-    return [text for text in texts if text]
-
-
-def _submission_from_text(state: TaskState) -> Ranges | None:
-    for text in _candidate_texts(state):
-        submission = _parse_submission(text)
-        if submission is not None:
-            return submission
-    return None
-
-
 def _score_range(
     submitted: list[float], gt_min: float, gt_max: float,
 ) -> tuple[float, float]:
@@ -121,7 +82,7 @@ def ev_scorer():
     """Score telco parameter range submissions via endpoint EVi scoring."""
 
     async def score(state: TaskState, target: Target) -> Score:
-        submission = _submission_from_store(state) or _submission_from_text(state)
+        submission = _parse_submission(state.output.completion)
         if not submission:
             return _NO_SUBMISSION
 

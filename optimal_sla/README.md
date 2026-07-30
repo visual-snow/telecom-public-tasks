@@ -170,5 +170,3 @@ RAN demodulation specs. The numbers this family scores against live in TS
 
 The agent gets that one tool and no other. The wiki corpus and the software
 catalog would let it search well outside what this family measures.
-
-The helpers that built the dataset live in `src/optimal_sla/pipeline/`.

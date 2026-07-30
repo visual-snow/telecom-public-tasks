@@ -24,7 +24,6 @@ include = ["optimal_sla*"]
 [tool.setuptools.package-data]
 "optimal_sla" = ["*.yaml"]
 "optimal_sla.datasets" = ["*.json"]
-"optimal_sla.pipeline" = ["*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -18,7 +18,6 @@ from optimal_sla.task import (
     DATASET_PATH,
     MESSAGE_LIMIT,
     SYSTEM_PROMPT,
-    Submission,
     _normalize_sample,
     optimal_sla,
 )
@@ -131,30 +130,14 @@ def test_optimal_sla_samples_carry_bounds_with_short_keys() -> None:
             assert endpoints["min"] <= endpoints["max"]
 
 
-def test_normalize_sample_collapses_verbose_bound_keys_to_short() -> None:
+def test_normalize_sample_rejects_unexpected_bound_keys() -> None:
     record = {
         "id": "x",
         "input": "hello",
-        "metadata": {
-            "bounds": {
-                "Estimated Network Max Latency (unit: ms)": {"min": 1.0, "max": 2.0},
-                "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
-                    "min": 1.0,
-                    "max": 2.0,
-                },
-                "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
-                    "min": 1.0,
-                    "max": 2.0,
-                },
-            }
-        },
+        "metadata": {"bounds": {"latency_ms": {"min": 1.0, "max": 2.0}}},
     }
-    sample = _normalize_sample(record)
-    assert set(sample.metadata["bounds"]) == {
-        "latency_ms",
-        "uplink_mbps",
-        "downlink_mbps",
-    }
+    with pytest.raises(ValueError, match="invalid SLA bounds"):
+        _normalize_sample(record)
 
 
 def test_normalize_sample_uses_no_rag_prompt_by_default() -> None:
@@ -204,14 +187,6 @@ def _state_with_completion(
     return state
 
 
-def _state_with_store(
-    submission: Submission, bounds: dict[str, dict[str, float]]
-) -> TaskState:
-    state = _state_with_completion("unparseable fallback text", bounds)
-    state.store_as.return_value = submission
-    return state
-
-
 _BOUNDS = {
     "latency_ms": {"min": 5.0, "max": 20.0},
     "uplink_mbps": {"min": 10.0, "max": 50.0},
@@ -222,34 +197,6 @@ _BOUNDS = {
 def test_ev_scorer_perfect_score_for_exact_endpoint_submission() -> None:
     completion = "latency: [5, 20], uplink: [10, 50], downlink: [10, 100]"
     score = run(ev_scorer()(_state_with_completion(completion, _BOUNDS), Target("")))
-    assert score.value == {"ev_score": pytest.approx(PERFECT_SCORE)}
-
-
-def test_ev_scorer_prefers_tool_store_over_completion_text() -> None:
-    submission = Submission(
-        latency_ms=[5.0, 20.0],
-        uplink_mbps=[10.0, 50.0],
-        downlink_mbps=[10.0, 100.0],
-        submitted=True,
-    )
-    score = run(ev_scorer()(_state_with_store(submission, _BOUNDS), Target("")))
-    assert score.value == {"ev_score": pytest.approx(PERFECT_SCORE)}
-
-
-def test_ev_scorer_falls_back_to_message_tool_call_view_text() -> None:
-    state = _state_with_completion("", _BOUNDS)
-    tool_call = MagicMock()
-    tool_call.view.content = (
-        '<invoke name="submit_params"><parameter name="answer">'
-        "latency: [5, 20], uplink: [10, 50], downlink: [10, 100]"
-    )
-    message = MagicMock()
-    message.text = ""
-    message.tool_calls = [tool_call]
-    state.messages = [message]
-
-    score = run(ev_scorer()(state, Target("")))
-
     assert score.value == {"ev_score": pytest.approx(PERFECT_SCORE)}
 
 
