@@ -62,13 +62,15 @@ def _score_range(
     return min_score, max_score
 
 
-def _format_explanation(submission: Ranges, bounds: Ranges) -> str:
+def _format_explanation(
+    submission: Ranges, bounds: Ranges, scores: dict[str, tuple[float, float]]
+) -> str:
     """Format submitted vs ground truth ranges with per-endpoint scores."""
     parts = []
     for param, short in zip(_PARAMS, _SHORT):
         submitted = submission[param]
         gt = bounds[param]
-        min_s, max_s = _score_range(submitted, gt["min"], gt["max"])
+        min_s, max_s = scores[param]
         parts.append(
             f"{short}: [{submitted[0]}, {submitted[1]}] "
             f"(expected [{gt['min']}, {gt['max']}]) "
@@ -87,16 +89,16 @@ def ev_scorer():
             return _NO_SUBMISSION
 
         bounds = state.metadata["bounds"]
-        param_scores = []
-
-        for param in _PARAMS:
-            min_s, max_s = _score_range(submission[param], bounds[param]["min"], bounds[param]["max"])
-            param_scores.append((min_s + max_s) / 2)
+        scores = {
+            param: _score_range(submission[param], bounds[param]["min"], bounds[param]["max"])
+            for param in _PARAMS
+        }
+        param_scores = [(min_s + max_s) / 2 for min_s, max_s in scores.values()]
 
         return Score(
             value={"ev_score": sum(param_scores) / len(param_scores)},
             answer=str(submission),
-            explanation=_format_explanation(submission, bounds),
+            explanation=_format_explanation(submission, bounds, scores),
         )
 
     return score

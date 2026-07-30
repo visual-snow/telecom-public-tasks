@@ -1561,8 +1561,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "inspect-ai", specifier = ">=0.3.153" },
-    { name = "mcp", specifier = ">=1.2,<2" },
+    { name = "inspect-ai", specifier = ">=0.3.213" },
+    { name = "mcp", specifier = ">=1.23.0,<2" },
     { name = "openai", specifier = ">=1.0" },
 ]
 

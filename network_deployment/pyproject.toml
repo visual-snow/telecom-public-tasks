@@ -8,7 +8,8 @@ version = "1.0.0"
 description = "network_deployment: configure a 5G core from an operator work order, boot it, and measure live KPIs"
 requires-python = ">=3.11"
 dependencies = [
-    "inspect-ai>=0.3.153",
+    # deepagent arrived in inspect-ai 0.3.213
+    "inspect-ai>=0.3.213",
     "inspect-open5gs",
     "numpy>=1.26.0",
     "pydantic>=2.13.3",

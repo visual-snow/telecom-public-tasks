@@ -6,7 +6,9 @@ description: >
 
 capability: specification
 scoring_method: evi_bounds
-sandbox: none
+# The closed-book default runs without a sandbox; -T use_rag=true runs inside
+# the Docker retrieval image carrying the 3GPP corpus.
+sandbox: docker
 
 difficulty_levels:
   easy: Single service type, direct 3GPP mapping
@@ -24,4 +26,4 @@ relevant_specs:
   - TS 22.261
   - TS 23.501
 
-max_samples: 8
+max_samples: 24

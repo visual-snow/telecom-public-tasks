@@ -6,9 +6,8 @@ multi-paragraph natural-language deployment description and must submit
 EVi (Expected Value index) — full credit inside the ground-truth range, decay
 outside.
 
-The OTBench port is no-retrieval; the original ``optimal_sla`` in
-neteng-bench shipped with a Docker-backed 3GPP RAG sandbox, which we omit to
-keep the install light.
+The default run is closed-book; ``use_rag=True`` attaches the Docker-backed
+3GPP retrieval sandbox and the single MCP search tool it hosts.
 """
 
 from pathlib import Path
@@ -49,10 +48,10 @@ latency: [min, max], uplink: [min, max], downlink: [min, max]"""
 def _normalize_sample(record: dict) -> Sample:
     """Build a Sample, validating the bounds the scorer will read."""
     metadata = dict(record.get("metadata", {}))
-    if set(metadata.get("bounds", {})) != _EXPECTED_BOUND_KEYS:
+    bounds = metadata.get("bounds", {})
+    if set(bounds) != _EXPECTED_BOUND_KEYS:
         raise ValueError(
-            f"Sample {record.get('id')!r} has invalid SLA bounds: "
-            f"{sorted(metadata['bounds'])}"
+            f"Sample {record.get('id')!r} has invalid SLA bounds: {sorted(bounds)}"
         )
 
     country = metadata.get("expected_cfs", {}).get("Location (country)", "unknown")
@@ -103,10 +102,11 @@ def optimal_sla(
         tools.append(retrieval_tools())
         sandbox = ("docker", str(COMPOSE_PATH))
 
-    if agent == "deepagent":
-        solver = deepagent(tools=tools, submit=SUBMIT)
-    else:
-        solver = react(prompt=None, tools=tools, submit=SUBMIT)
+    solver = (
+        deepagent(tools=tools, submit=SUBMIT)
+        if agent == "deepagent"
+        else react(prompt=None, tools=tools, submit=SUBMIT)
+    )
 
     return Task(
         dataset=json_dataset(path, _normalize_sample),

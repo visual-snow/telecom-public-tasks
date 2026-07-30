@@ -140,6 +140,14 @@ def test_normalize_sample_rejects_unexpected_bound_keys() -> None:
         _normalize_sample(record)
 
 
+def test_normalize_sample_rejects_missing_bounds_with_value_error() -> None:
+    # Regression: the error message used to index metadata["bounds"], so a
+    # record with no bounds key raised KeyError instead of ValueError.
+    record = {"id": "x", "input": "hello", "metadata": {}}
+    with pytest.raises(ValueError, match="invalid SLA bounds"):
+        _normalize_sample(record)
+
+
 def test_normalize_sample_uses_no_rag_prompt_by_default() -> None:
     record = {
         "id": "x",

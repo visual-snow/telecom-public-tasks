@@ -1231,7 +1231,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "inspect-ai", specifier = ">=0.3.153" },
+    { name = "inspect-ai", specifier = ">=0.3.213" },
     { name = "inspect-open5gs", git = "https://github.com/gsma-labs/5gs-sandbox.git?rev=cbcb985d57c32daaeb2b7e48c72322c80477f9bf" },
     { name = "numpy", specifier = ">=1.26.0" },
     { name = "openai", specifier = ">=1.0" },
