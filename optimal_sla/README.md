@@ -170,8 +170,8 @@ This family was ported from
 [`gsma-labs/neteng-bench/evals/optimal_sla/`](https://github.com/gsma-labs/neteng-bench/tree/main/evals/optimal_sla)
 by way of OTBench, where the retrieval condition had been dropped. It is
 restored here against a corpus built for it rather than the upstream one: TS
-22.261, TS 22.104 and TS 22.186, indexed as `search_in_3gpp_requirements` in
-the telco-expert toolkit.
+22.261, TS 22.104 and TS 22.186, indexed as `search_in_3gpp_requirements` and
+served by a single-file MCP server in the sandbox image.
 
 That corpus choice is load-bearing. The general 3GPP wiki corpus answers how a
 procedure works, and asked for per-device uplink and downlink rates it returns

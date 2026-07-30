@@ -1,0 +1,14 @@
+[project]
+name = "telco-retrieval-server"
+version = "0.1.0"
+description = "Stdio MCP server: vector search over the 3GPP service-requirements corpus"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.27,<2",
+    "chromadb>=1.5,<2",
+    "httpx>=0.27",
+]
+
+# Single-file server, nothing to build or install; uv sync only resolves deps.
+[tool.uv]
+package = false
