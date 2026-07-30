@@ -1,3 +1,5 @@
+![NOC-Bench](assets/noc-bench-hero.png)
+
 # NOC-Bench Task Suite (Public)
 
 This repo contains:
