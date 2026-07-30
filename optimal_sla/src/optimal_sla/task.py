@@ -55,8 +55,9 @@ latency: [min, max], uplink: [min, max], downlink: [min, max]"""
 def _normalize_sample(record: dict) -> Sample:
     """Build a Sample, collapsing verbose 3GPP bound keys to short keys.
 
-    ``eval_subset.json`` keys bounds by full 3GPP names; ``dataset_full.json``
-    already uses short names. The scorer reads the short keys.
+    ``dataset_full.json`` already uses short names; the collapse keeps external
+    datasets passed via ``dataset_path`` working when they key bounds by full
+    3GPP names. The scorer reads the short keys.
     """
     metadata = dict(record.get("metadata", {}))
     bounds = metadata.get("bounds", {})

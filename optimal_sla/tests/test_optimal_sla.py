@@ -1,8 +1,6 @@
 """Unit tests for the optimal_sla sub-eval (3-KPI range translation)."""
 
-import json
 from asyncio import run
-from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -26,11 +24,7 @@ from optimal_sla.task import (
 )
 
 EXPECTED_FULL_SAMPLES = 24
-EXPECTED_SUBSET_SAMPLES = 7
 PERFECT_SCORE = 1.0
-EVAL_SUBSET_PATH = (
-    Path(__file__).resolve().parents[1] / "src" / "optimal_sla" / "datasets" / "eval_subset.json"
-)
 
 
 @pytest.mark.parametrize(
@@ -137,27 +131,30 @@ def test_optimal_sla_samples_carry_bounds_with_short_keys() -> None:
             assert endpoints["min"] <= endpoints["max"]
 
 
-def test_eval_subset_collapses_verbose_bound_keys_to_short() -> None:
-    benchmark = optimal_sla(dataset_path=str(EVAL_SUBSET_PATH))
-    samples = list(benchmark.dataset)
-
-    assert len(samples) == EXPECTED_SUBSET_SAMPLES
-    raw = json.loads(EVAL_SUBSET_PATH.read_text())
-    assert all(
-        set(record["metadata"]["bounds"])
-        == {
-            "Estimated Network Max Latency (unit: ms)",
-            "Uplink bit rate (traffic from one device towards the network) (mbit/s)",
-            "Downlink bit rate (traffic from the network towards one device) (mbit/s)",
-        }
-        for record in raw
-    )
-    for sample in samples:
-        assert set(sample.metadata["bounds"]) == {
-            "latency_ms",
-            "uplink_mbps",
-            "downlink_mbps",
-        }
+def test_normalize_sample_collapses_verbose_bound_keys_to_short() -> None:
+    record = {
+        "id": "x",
+        "input": "hello",
+        "metadata": {
+            "bounds": {
+                "Estimated Network Max Latency (unit: ms)": {"min": 1.0, "max": 2.0},
+                "Uplink bit rate (traffic from one device towards the network) (mbit/s)": {
+                    "min": 1.0,
+                    "max": 2.0,
+                },
+                "Downlink bit rate (traffic from the network towards one device) (mbit/s)": {
+                    "min": 1.0,
+                    "max": 2.0,
+                },
+            }
+        },
+    }
+    sample = _normalize_sample(record)
+    assert set(sample.metadata["bounds"]) == {
+        "latency_ms",
+        "uplink_mbps",
+        "downlink_mbps",
+    }
 
 
 def test_normalize_sample_uses_no_rag_prompt_by_default() -> None:

@@ -55,7 +55,7 @@ Task variants are selected with `-T`, and each family README lists its own:
 ```bash
 uv run inspect eval src/optimal_sla/task.py@optimal_sla \
   --model openrouter/anthropic/claude-haiku-4-5 \
-  -T dataset_path=src/optimal_sla/datasets/eval_subset.json
+  -T use_rag=true
 ```
 
 Interrupted runs can leave sandbox residue. Remove it with

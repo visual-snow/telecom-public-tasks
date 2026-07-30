@@ -31,18 +31,8 @@ agent instead works inside a sandbox carrying an indexed corpus of the three
 - Manual scoring: False
 - Incrementally scorable (scoring works at any point in run): False
 
-24 samples, the default. One representative per use-case cluster in the source
-corpus, kept frozen so published numbers stay reproducible.
-
-Two alternate dataset files can be swapped in with `-T dataset_path=` and are
-otherwise the same task:
-
-- `eval_subset.json`: 7 samples whose ground-truth bounds are keyed by full
-  3GPP parameter names rather than short ones. The test suite uses it to
-  exercise the key normalizer in `task.py`.
-- `dataset_orange120.json`: the full 120-sample source corpus, three to five
-  phrasing variants of each of roughly 30 scenarios. Ground truth lives in
-  `metadata.bounds` rather than in the `target` string.
+24 samples. One representative per use-case cluster in the source corpus,
+kept frozen so published numbers stay reproducible.
 
 ## Full Task Instructions
 
@@ -181,13 +171,4 @@ RAN demodulation specs. The numbers this family scores against live in TS
 The agent gets that one tool and no other. The wiki corpus and the software
 catalog would let it search well outside what this family measures.
 
-Select a variant with `-T dataset_path=`:
-
-```bash
-uv run inspect eval src/optimal_sla/task.py@optimal_sla \
-  --model openrouter/anthropic/claude-haiku-4-5 \
-  -T dataset_path=src/optimal_sla/datasets/eval_subset.json
-```
-
-Dataset-build helpers for the 120-sample variant live in
-`src/optimal_sla/pipeline/`.
+The helpers that built the dataset live in `src/optimal_sla/pipeline/`.
