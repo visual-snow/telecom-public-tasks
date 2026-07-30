@@ -50,19 +50,27 @@ def network_deployment(
     """
     dataset = json_dataset(dataset_path or _DEFAULT_DATASET)
 
-    solver_fn = {"react": react, "deepagent": deepagent}[agent]
-    return Task(
-        dataset=dataset,
-        solver=solver_fn(
-            tools=[
-                configure_nrf(),
-                configure_amf(),
-                configure_smf(),
-                configure_upf(),
-                configure_gnb(),
-                configure_ue(),
-                configure_subscriber(),
-            ],
+    tools = [
+        configure_nrf(),
+        configure_amf(),
+        configure_smf(),
+        configure_upf(),
+        configure_gnb(),
+        configure_ue(),
+        configure_subscriber(),
+    ]
+    if agent == "deepagent":
+        # deepagent takes instructions as a plain string; an AgentPrompt here
+        # crashes its placeholder expansion at runtime.
+        solver = deepagent(
+            tools=tools,
+            submit=AgentSubmit(tool=finalize_config()),
+            instructions=build_end_to_end_prompt(),
+            on_continue=_ON_CONTINUE,
+        )
+    else:
+        solver = react(
+            tools=tools,
             submit=AgentSubmit(tool=finalize_config()),
             prompt=AgentPrompt(
                 instructions=build_end_to_end_prompt(),
@@ -71,7 +79,11 @@ def network_deployment(
                 submit_prompt=None,
             ),
             on_continue=_ON_CONTINUE,
-        ),
+        )
+
+    return Task(
+        dataset=dataset,
+        solver=solver,
         scorer=end_to_end_scorer(),
         sandbox=("open5gs-clean", compose_path or _DEFAULT_COMPOSE),
         time_limit=600,
