@@ -15,7 +15,7 @@ import asyncio
 
 import pytest
 
-from network_deployment.runtime import network
+from network_deployment import deployment as network
 
 NF_CHECKS = ("_wait_for_nrf", "_wait_for_amf", "_wait_for_upf", "_wait_for_smf", "_wait_for_gnb")
 

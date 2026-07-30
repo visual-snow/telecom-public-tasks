@@ -1,4 +1,4 @@
-"""7 structured configuration tools for the empty-sandbox end-to-end evaluation.
+"""Agent tools for staging and finalizing a network configuration.
 
 Each tool validates semantic parameters and stores them in EndToEndSubmission.
 No YAML is written here — compilation happens in the scorer's deploy callback.
@@ -6,18 +6,21 @@ No YAML is written here — compilation happens in the scorer's deploy callback.
 
 from __future__ import annotations
 
+import re
+from ipaddress import ip_network
 from typing import Any
 
 from inspect_ai.tool import ToolError, tool
 from inspect_ai.util import store_as
 
-from network_deployment.sandbox.state import EndToEndSubmission
-from network_deployment.tools.staged_config import (
+from network_deployment.state import EndToEndSubmission
+from network_deployment.validation import (
+    COMPONENT_NAMES,
+    DISPLAY_NAMES,
     consistency_warnings,
     format_warnings,
-    record_warning_count,
+    structural_validation_errors,
 )
-from network_deployment.tools.validation import validate_five_qi, validate_imsi
 
 
 def _store():
@@ -25,9 +28,7 @@ def _store():
 
 
 def _staged_response(submission: EndToEndSubmission, message: str) -> str:
-    warnings = consistency_warnings(submission)
-    record_warning_count(submission, warnings)
-    return message + format_warnings(warnings)
+    return message + format_warnings(consistency_warnings(submission))
 
 
 def _snssai_label(sst: int, sd: str) -> str:
@@ -39,6 +40,27 @@ def _validate_plmn(mcc: str, mnc: str) -> None:
         raise ToolError(f"MCC must be a 3-digit string, got '{mcc}'")
     if not isinstance(mnc, str) or len(mnc) not in (2, 3) or not mnc.isdigit():
         raise ToolError(f"MNC must be a 2- or 3-digit string, got '{mnc}'")
+
+
+def _validate_imsi(imsi: str) -> None:
+    if not isinstance(imsi, str) or not re.fullmatch(r"\d{14,15}", imsi.strip()):
+        raise ToolError(f"IMSI must be a 14-15 digit string, got {imsi!r}")
+
+
+def _validate_key(value: str, name: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{32}", value.strip()):
+        raise ToolError(f"{name} must be 32 hexadecimal characters")
+    return value.strip().upper()
+
+
+def _validate_subnet(subnet: str) -> str:
+    try:
+        network = ip_network(subnet, strict=False)
+    except ValueError as exc:
+        raise ToolError(f"subnet must be valid CIDR notation, got {subnet!r}") from exc
+    if network.version != 4:
+        raise ToolError("subnet must be IPv4")
+    return str(network)
 
 
 def _snssai_list(sst: int, sd: str) -> list[dict[str, int | str]]:
@@ -98,7 +120,6 @@ def configure_nrf():
         submission.nrf_config = {
             "plmn_mcc": plmn_mcc,
             "plmn_mnc": plmn_mnc,
-            "sbi_port": 7777,
         }
         return _staged_response(
             submission,
@@ -146,8 +167,6 @@ def configure_amf():
             "plmn_mnc": plmn_mnc,
             "tac": tac,
             "supported_snssai": validated_snssai,
-            "integrity_order": ["NIA2", "NIA1", "NIA0"],
-            "ciphering_order": ["NEA0", "NEA1", "NEA2"],
         }
         return _staged_response(
             submission,
@@ -186,20 +205,19 @@ def configure_smf():
         """
         if not isinstance(dnn, str) or not dnn.strip():
             raise ToolError("DNN must be a non-empty string")
-        if not isinstance(subnet, str) or "/" not in subnet:
-            raise ToolError(f"subnet must be CIDR notation (e.g. '10.45.0.0/16'), got '{subnet}'")
+        subnet = _validate_subnet(subnet)
         validated_snssai = _snssai_list(sst, sd)
 
         submission = _store()
         submission.smf_config = {
             "dnn": dnn.strip(),
-            "subnet": subnet.strip(),
+            "subnet": subnet,
             "snssai": validated_snssai,
         }
         return _staged_response(
             submission,
             (
-                f"SMF staged: DNN={dnn.strip()}, subnet={subnet.strip()}, "
+                f"SMF staged: DNN={dnn.strip()}, subnet={subnet}, "
                 f"S-NSSAI={_snssai_label(sst, sd)}."
             ),
         )
@@ -229,17 +247,16 @@ def configure_upf():
         """
         if not isinstance(dnn, str) or not dnn.strip():
             raise ToolError("DNN must be a non-empty string")
-        if not isinstance(subnet, str) or "/" not in subnet:
-            raise ToolError(f"subnet must be CIDR notation, got '{subnet}'")
+        subnet = _validate_subnet(subnet)
 
         submission = _store()
         submission.upf_config = {
             "dnn": dnn.strip(),
-            "subnet": subnet.strip(),
+            "subnet": subnet,
         }
         return _staged_response(
             submission,
-            f"UPF staged: DNN={dnn.strip()}, subnet={subnet.strip()}.",
+            f"UPF staged: DNN={dnn.strip()}, subnet={subnet}.",
         )
 
     return execute
@@ -327,13 +344,9 @@ def configure_ue():
         Returns:
             Confirmation of staged UE configuration and any current warnings.
         """
-        err = validate_imsi(imsi)
-        if err:
-            raise ToolError(err)
-        if not isinstance(key, str) or len(key) != 32:
-            raise ToolError(f"key must be 32 hex characters, got length {len(key) if isinstance(key, str) else 'N/A'}")
-        if not isinstance(opc, str) or len(opc) != 32:
-            raise ToolError(f"opc must be 32 hex characters, got length {len(opc) if isinstance(opc, str) else 'N/A'}")
+        _validate_imsi(imsi)
+        key = _validate_key(key, "key")
+        opc = _validate_key(opc, "opc")
         _validate_plmn(plmn_mcc, plmn_mnc)
         validated_snssai = _snssai_list(sst, sd)
         if not isinstance(dnn, str) or not dnn.strip():
@@ -342,8 +355,8 @@ def configure_ue():
         submission = _store()
         submission.ue_config = {
             "imsi": imsi.strip(),
-            "key": key.strip().upper(),
-            "opc": opc.strip().upper(),
+            "key": key,
+            "opc": opc,
             "plmn_mcc": plmn_mcc,
             "plmn_mnc": plmn_mnc,
             "snssai": validated_snssai,
@@ -400,17 +413,15 @@ def configure_subscriber():
         Returns:
             Confirmation of staged subscriber configuration and any current warnings.
         """
-        err = validate_imsi(imsi)
-        if err:
-            raise ToolError(err)
-        if not isinstance(key, str) or len(key) != 32:
-            raise ToolError(f"key must be 32 hex characters, got length {len(key) if isinstance(key, str) else 'N/A'}")
-        if not isinstance(opc, str) or len(opc) != 32:
-            raise ToolError(f"opc must be 32 hex characters, got length {len(opc) if isinstance(opc, str) else 'N/A'}")
-        err = validate_five_qi(five_qi)
-        if err:
-            raise ToolError(err)
-        five_qi = int(five_qi)
+        _validate_imsi(imsi)
+        key = _validate_key(key, "key")
+        opc = _validate_key(opc, "opc")
+        try:
+            five_qi = int(five_qi)
+        except (TypeError, ValueError) as exc:
+            raise ToolError(f"5QI must be an integer, got {five_qi!r}") from exc
+        if not 1 <= five_qi <= 255:
+            raise ToolError(f"5QI must be between 1 and 255, got {five_qi}")
         arp_priority = int(arp_priority)
         if arp_priority < 1 or arp_priority > 15:
             raise ToolError(f"arp_priority must be 1-15, got {arp_priority}")
@@ -423,8 +434,8 @@ def configure_subscriber():
 
         config: dict[str, Any] = {
             "imsi": imsi.strip(),
-            "key": key.strip().upper(),
-            "opc": opc.strip().upper(),
+            "key": key,
+            "opc": opc,
             "five_qi": five_qi,
             "arp_priority": arp_priority,
             "ambr_ul_mbps": ambr_ul_mbps,
@@ -447,5 +458,35 @@ def configure_subscriber():
                 f"ARP={arp_priority}, AMBR UL/DL={ambr_ul_mbps}/{ambr_dl_mbps} Mbps."
             ),
         )
+
+    return execute
+
+
+@tool
+def finalize_config():
+    """Accept the staged network configuration for deployment."""
+
+    async def execute(reasoning: str) -> str:
+        """Accept the staged network configuration.
+
+        Args:
+            reasoning: Brief explanation of what was configured and why.
+
+        Returns:
+            Confirmation that staged configuration is accepted.
+        """
+        if not isinstance(reasoning, str) or not reasoning.strip():
+            raise ToolError("reasoning must be a non-empty string")
+
+        submission = _store()
+        errors = structural_validation_errors(submission)
+        if errors:
+            submission.submitted = False
+            raise ToolError("Cannot finalize: " + "; ".join(errors))
+
+        submission.submitted = True
+        submission.reasoning = reasoning.strip()
+        staged = ", ".join(DISPLAY_NAMES[name] for name in COMPONENT_NAMES)
+        return f"Configuration accepted for deployment. Staged components: {staged}."
 
     return execute

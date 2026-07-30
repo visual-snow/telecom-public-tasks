@@ -7,9 +7,7 @@ import pytest
 from inspect_ai.solver import TaskState
 from inspect_ai.tool._tool_info import parse_tool_info
 
-from network_deployment.prompts import build_end_to_end_prompt
-from network_deployment.sandbox.state import EndToEndSubmission
-from network_deployment.tools import (
+from network_deployment.agent_tools import (
     configure_amf,
     configure_gnb,
     configure_nrf,
@@ -19,6 +17,8 @@ from network_deployment.tools import (
     configure_upf,
     finalize_config,
 )
+from network_deployment.prompts import build_end_to_end_prompt
+from network_deployment.state import EndToEndSubmission
 
 FORBIDDEN_LEAKAGE = (
     "benchmark",
@@ -104,7 +104,7 @@ def test_tool_schemas_have_no_agent_visible_leakage() -> None:
 async def test_configure_return_has_no_runtime_diagnostic_leakage() -> None:
     submission = _submission()
     tool_fn = configure_nrf()
-    with patch("network_deployment.tools.configure.store_as", return_value=submission):
+    with patch("network_deployment.agent_tools.store_as", return_value=submission):
         result = await tool_fn(plmn_mcc="999", plmn_mnc="70")
     _assert_clean(result)
 
@@ -113,7 +113,7 @@ async def test_configure_return_has_no_runtime_diagnostic_leakage() -> None:
 async def test_finalize_rejection_has_no_runtime_diagnostic_leakage() -> None:
     submission = _submission()
     tool_fn = finalize_config()
-    with patch("network_deployment.tools.control.store_as", return_value=submission):
+    with patch("network_deployment.agent_tools.store_as", return_value=submission):
         with pytest.raises(Exception) as exc_info:
             await tool_fn(reasoning="Ready")
     _assert_clean(str(exc_info.value))

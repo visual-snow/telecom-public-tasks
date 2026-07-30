@@ -4,17 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "network-deployment"
-version = "1.0.0"
+version = "2.0.0"
 description = "network_deployment: configure a 5G core from an operator work order, boot it, and measure live KPIs"
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 dependencies = [
     # deepagent arrived in inspect-ai 0.3.213
     "inspect-ai>=0.3.213",
-    "inspect-open5gs",
-    "numpy>=1.26.0",
     "pydantic>=2.13.3",
     "pyyaml>=6.0",
-    "typing-extensions",
     # the openrouter provider needs it
     "openai>=1.0",
 ]
@@ -24,9 +21,6 @@ network_deployment = "network_deployment"
 
 [dependency-groups]
 dev = ["pytest", "pytest-asyncio", "ruff"]
-
-[tool.uv.sources]
-inspect-open5gs = { git = "https://github.com/gsma-labs/5gs-sandbox.git", rev = "cbcb985d57c32daaeb2b7e48c72322c80477f9bf" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -39,13 +33,9 @@ include = ["network_deployment*"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = [
-    "docker: test boots the Open5GS + UERANSIM stack",
-    "slow: test takes more than 10 seconds",
-]
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py314"
 line-length = 100
 
 [tool.ruff.lint]

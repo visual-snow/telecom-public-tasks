@@ -8,11 +8,7 @@ from inspect_ai import Task, task
 from inspect_ai.agent import AgentPrompt, AgentSubmit, deepagent, react
 from inspect_ai.dataset import json_dataset
 
-from network_deployment.prompts import (
-    build_end_to_end_prompt,
-)
-from network_deployment.scorer import end_to_end_scorer
-from network_deployment.tools import (
+from network_deployment.agent_tools import (
     configure_amf,
     configure_gnb,
     configure_nrf,
@@ -22,6 +18,10 @@ from network_deployment.tools import (
     configure_upf,
     finalize_config,
 )
+from network_deployment.prompts import (
+    build_end_to_end_prompt,
+)
+from network_deployment.scorer import end_to_end_scorer
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 FAMILY_ROOT = PACKAGE_ROOT.parents[1]
@@ -85,7 +85,7 @@ def network_deployment(
         dataset=dataset,
         solver=solver,
         scorer=end_to_end_scorer(),
-        sandbox=("open5gs-clean", compose_path or _DEFAULT_COMPOSE),
+        sandbox=("docker", compose_path or _DEFAULT_COMPOSE),
         time_limit=600,
         fail_on_error=0.2,
         message_limit=30,

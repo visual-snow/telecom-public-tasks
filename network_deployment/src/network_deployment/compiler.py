@@ -7,9 +7,15 @@ so no YAML compiler is needed for it.
 
 from __future__ import annotations
 
+from ipaddress import ip_network
 from typing import Any
 
 import yaml
+
+
+def _gateway(cidr: str) -> str:
+    network = ip_network(cidr, strict=False)
+    return f"{network.network_address + 1}/{network.prefixlen}"
 
 
 def compile_nrf(config: dict[str, Any]) -> str:
@@ -29,7 +35,7 @@ def compile_nrf(config: dict[str, Any]) -> str:
                     }
                 }
             ],
-            "sbi": [{"addr": "0.0.0.0", "port": config.get("sbi_port", 7777)}],
+            "sbi": [{"addr": "0.0.0.0", "port": 7777}],
         },
     }
     return yaml.safe_dump(doc, default_flow_style=False, sort_keys=False)
@@ -72,8 +78,8 @@ def compile_amf(config: dict[str, Any]) -> str:
                 }
             ],
             "security": {
-                "integrity_order": config.get("integrity_order", ["NIA2", "NIA1", "NIA0"]),
-                "ciphering_order": config.get("ciphering_order", ["NEA0", "NEA1", "NEA2"]),
+                "integrity_order": ["NIA2", "NIA1", "NIA0"],
+                "ciphering_order": ["NEA0", "NEA1", "NEA2"],
             },
             "network_name": {"full": "Open5GS"},
             "amf_name": "open5gs-amf0",
@@ -98,12 +104,6 @@ def compile_smf(config: dict[str, Any]) -> str:
         item["dnn"] = [dnn]
         info_entries.append(item)
 
-    # Parse subnet gateway (first usable IP)
-    network_addr = subnet.split("/")[0]
-    prefix_len = subnet.split("/")[1]
-    octets = network_addr.split(".")
-    gateway = f"{octets[0]}.{octets[1]}.{octets[2]}.1/{prefix_len}"
-
     doc = {
         "logger": {"level": "info", "file": "/opt/open5gs/var/log/open5gs/smf.log"},
         "sbi": {
@@ -118,7 +118,7 @@ def compile_smf(config: dict[str, Any]) -> str:
             "pfcp": [{"addr": "0.0.0.0", "port": 8805}],
             "gtpc": [{"addr": "0.0.0.0"}],
             "gtpu": [{"addr": "0.0.0.0"}],
-            "subnet": [{"addr": gateway, "dnn": dnn}],
+            "subnet": [{"addr": _gateway(subnet), "dnn": dnn}],
             "dns": ["8.8.8.8", "8.8.4.4"],
             "mtu": 1400,
         },
@@ -131,18 +131,12 @@ def compile_upf(config: dict[str, Any]) -> str:
     dnn = config["dnn"]
     subnet = config["subnet"]
 
-    # Parse subnet gateway
-    network_addr = subnet.split("/")[0]
-    prefix_len = subnet.split("/")[1]
-    octets = network_addr.split(".")
-    gateway = f"{octets[0]}.{octets[1]}.{octets[2]}.1/{prefix_len}"
-
     doc = {
         "logger": {"level": "info", "file": "/opt/open5gs/var/log/open5gs/upf.log"},
         "upf": {
             "pfcp": [{"addr": "0.0.0.0", "port": 8805}],
             "gtpu": [{"addr": "0.0.0.0", "advertise": "upf"}],
-            "subnet": [{"addr": gateway, "dnn": dnn}],
+            "subnet": [{"addr": _gateway(subnet), "dnn": dnn}],
         },
     }
     return yaml.safe_dump(doc, default_flow_style=False, sort_keys=False)

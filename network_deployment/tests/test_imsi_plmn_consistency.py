@@ -13,8 +13,8 @@ and was never told.
 
 from __future__ import annotations
 
-from network_deployment.sandbox.state import EndToEndSubmission
-from network_deployment.tools.staged_config import consistency_warnings
+from network_deployment.state import EndToEndSubmission
+from network_deployment.validation import consistency_warnings
 
 IMSI = "999700000000001"  # MCC 999, MNC 70
 

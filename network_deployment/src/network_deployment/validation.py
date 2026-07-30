@@ -1,11 +1,11 @@
-"""Diagnostics for staged network-deployment component configuration."""
+"""Cross-component validation for staged network configuration."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from network_deployment.config import FIVE_QI_TABLE
-from network_deployment.sandbox.state import EndToEndSubmission
+from network_deployment.config import GBR_FIVE_QI
+from network_deployment.state import EndToEndSubmission
 
 COMPONENT_NAMES = ("nrf", "amf", "smf", "upf", "gnb", "ue", "subscriber")
 DISPLAY_NAMES = {
@@ -17,15 +17,6 @@ DISPLAY_NAMES = {
     "ue": "UE",
     "subscriber": "subscriber",
 }
-
-
-def missing_components(sub: EndToEndSubmission) -> list[str]:
-    """Return display names for component configs not yet staged."""
-    return [
-        DISPLAY_NAMES[name]
-        for name in COMPONENT_NAMES
-        if getattr(sub, f"{name}_config", None) is None
-    ]
 
 
 def structural_validation_errors(sub: EndToEndSubmission) -> list[str]:
@@ -63,14 +54,7 @@ def consistency_warnings(sub: EndToEndSubmission) -> list[str]:
 
 
 def _imsi_plmn_warnings(configs: dict[str, dict[str, Any]]) -> list[str]:
-    """Warn when the staged PLMN is not the prefix of the staged IMSI.
-
-    An IMSI is MCC + MNC + MSIN, so the network's PLMN has to be the IMSI's own
-    prefix or the UE cannot attach. The checks above compare PLMN between
-    components and so pass happily when every component shares the same wrong
-    PLMN; the failure then surfaces only as "UE PDU session not established"
-    after a full deploy, with nothing pointing at the cause.
-    """
+    """Warn when the staged PLMN is not the staged IMSI's MCC/MNC prefix."""
     imsi = next(
         (
             value
@@ -102,20 +86,6 @@ def format_warnings(warnings: list[str]) -> str:
     if not warnings:
         return ""
     return "\n" + "\n".join(f"Warning: {warning}." for warning in warnings)
-
-
-def record_warning_count(sub: EndToEndSubmission, warnings: list[str]) -> None:
-    """Record the count of current staged-config warnings."""
-    sub.consistency_warning_count = len(warnings)
-
-
-def record_final_preflight(sub: EndToEndSubmission, errors: list[str]) -> None:
-    """Record finalization preflight evidence on the submission store."""
-    sub.missing_components = missing_components(sub)
-    sub.final_preflight_errors = errors
-    warnings = consistency_warnings(sub)
-    sub.consistency_warning_count = len(warnings)
-    sub.finalize_rejected_before_deployment = bool(errors)
 
 
 def _consistency_errors(
@@ -248,16 +218,12 @@ def _qos_warnings(configs: dict[str, dict[str, Any]]) -> list[str]:
         five_qi = int(subscriber["five_qi"])
     except (KeyError, TypeError, ValueError):
         return []
-    entry = FIVE_QI_TABLE.get(five_qi)
-    if entry is None:
-        return []
-
     gbr_ul = _as_float(subscriber.get("gbr_ul_mbps"))
     gbr_dl = _as_float(subscriber.get("gbr_dl_mbps"))
     has_gbr = (gbr_ul or 0.0) > 0 or (gbr_dl or 0.0) > 0
-    if entry.resource_type == "GBR" and not has_gbr:
+    if five_qi in GBR_FIVE_QI and not has_gbr:
         return [f"5QI {five_qi} is GBR but no GBR rates are staged"]
-    if entry.resource_type == "Non-GBR" and has_gbr:
+    if five_qi not in GBR_FIVE_QI and has_gbr:
         return [f"5QI {five_qi} is Non-GBR but GBR rates are staged"]
     return []
 

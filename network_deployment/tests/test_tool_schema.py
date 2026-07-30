@@ -9,8 +9,7 @@ import pytest
 from inspect_ai.solver import TaskState
 from inspect_ai.tool._tool_info import parse_tool_info
 
-from network_deployment.sandbox.state import EndToEndSubmission
-from network_deployment.tools import (
+from network_deployment.agent_tools import (
     configure_amf,
     configure_gnb,
     configure_nrf,
@@ -19,6 +18,7 @@ from network_deployment.tools import (
     configure_ue,
     configure_upf,
 )
+from network_deployment.state import EndToEndSubmission
 
 AGENT_VISIBLE_FORBIDDEN = {
     "benchmark",
@@ -114,7 +114,7 @@ async def test_configure_subscriber_accepts_numeric_strings_and_none_like_gbr() 
     submission = _make_submission()
     tool_fn = configure_subscriber()
 
-    with patch("network_deployment.tools.configure.store_as", return_value=submission):
+    with patch("network_deployment.agent_tools.store_as", return_value=submission):
         await tool_fn(
             imsi="999700000000001",
             key="465B5CE8B199B49FAA5F0A2EE238A6BC",
@@ -142,7 +142,7 @@ async def test_configure_smf_returns_compact_staged_message() -> None:
     submission = _make_submission()
     tool_fn = configure_smf()
 
-    with patch("network_deployment.tools.configure.store_as", return_value=submission):
+    with patch("network_deployment.agent_tools.store_as", return_value=submission):
         result = await tool_fn(
             dnn="internet",
             subnet="10.45.0.0/16",
@@ -163,7 +163,7 @@ async def test_configure_ue_warns_about_staged_dnn_mismatch() -> None:
     }
     tool_fn = configure_ue()
 
-    with patch("network_deployment.tools.configure.store_as", return_value=submission):
+    with patch("network_deployment.agent_tools.store_as", return_value=submission):
         result = await tool_fn(
             imsi="999700000000001",
             key="465B5CE8B199B49FAA5F0A2EE238A6BC",
@@ -184,7 +184,7 @@ async def test_configure_subscriber_warns_when_gbr_5qi_has_zero_gbr_rates() -> N
     submission = _make_submission()
     tool_fn = configure_subscriber()
 
-    with patch("network_deployment.tools.configure.store_as", return_value=submission):
+    with patch("network_deployment.agent_tools.store_as", return_value=submission):
         result = await tool_fn(
             imsi="999700000000001",
             key="465B5CE8B199B49FAA5F0A2EE238A6BC",
@@ -201,4 +201,3 @@ async def test_configure_subscriber_warns_when_gbr_5qi_has_zero_gbr_rates() -> N
         )
 
     assert "Warning: 5QI 80 is GBR but no GBR rates are staged." in result
-    assert submission.consistency_warning_count == 1

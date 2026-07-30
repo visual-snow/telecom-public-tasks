@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 import yaml
 
-from network_deployment.tools.compiler import (
+from network_deployment.compiler import (
     compile_amf,
     compile_gnb,
     compile_nrf,
@@ -28,7 +28,7 @@ def _load(yaml_str: str) -> dict:
 class TestCompileNrf:
     @pytest.fixture
     def config(self) -> dict:
-        return {"plmn_mcc": "999", "plmn_mnc": "70", "sbi_port": 7777}
+        return {"plmn_mcc": "999", "plmn_mnc": "70"}
 
     def test_produces_valid_yaml(self, config: dict) -> None:
         doc = _load(compile_nrf(config))
@@ -41,12 +41,6 @@ class TestCompileNrf:
         assert serving["mcc"] == "999"
         assert serving["mnc"] == "70"
 
-    def test_custom_sbi_port(self, config: dict) -> None:
-        config["sbi_port"] = 9999
-        doc = _load(compile_nrf(config))
-        assert doc["nrf"]["sbi"][0]["port"] == 9999
-
-
 # ── AMF ──────────────────────────────────────────────────────────────────────
 
 
@@ -58,8 +52,6 @@ class TestCompileAmf:
             "plmn_mnc": "70",
             "tac": 1,
             "supported_snssai": [{"sst": 1, "sd": "000001"}],
-            "integrity_order": ["NIA2", "NIA1", "NIA0"],
-            "ciphering_order": ["NEA0", "NEA1", "NEA2"],
         }
 
     def test_produces_valid_yaml(self, config: dict) -> None:

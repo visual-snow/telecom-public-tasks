@@ -4,12 +4,9 @@ from __future__ import annotations
 
 from inspect_ai.solver import TaskState
 
-from network_deployment.sandbox.state import EndToEndSubmission
-from network_deployment.tools.staged_config import (
-    COMPONENT_NAMES,
-    DISPLAY_NAMES,
+from network_deployment.state import EndToEndSubmission
+from network_deployment.validation import (
     consistency_warnings,
-    missing_components,
     structural_validation_errors,
 )
 
@@ -27,14 +24,12 @@ def _submission() -> EndToEndSubmission:
 
 
 def _set_complete_configs(submission: EndToEndSubmission) -> None:
-    submission.nrf_config = {"plmn_mcc": "999", "plmn_mnc": "70", "sbi_port": 7777}
+    submission.nrf_config = {"plmn_mcc": "999", "plmn_mnc": "70"}
     submission.amf_config = {
         "plmn_mcc": "999",
         "plmn_mnc": "70",
         "tac": 1,
         "supported_snssai": [{"sst": 1, "sd": "000001"}],
-        "integrity_order": ["NIA2", "NIA1", "NIA0"],
-        "ciphering_order": ["NEA0", "NEA1", "NEA2"],
     }
     submission.smf_config = {
         "dnn": "internet",
@@ -69,13 +64,6 @@ def _set_complete_configs(submission: EndToEndSubmission) -> None:
         "sd": "000001",
         "dnn": "internet",
     }
-
-
-def test_missing_components_lists_absent_configs() -> None:
-    sub = _submission()
-    assert missing_components(sub) == [
-        DISPLAY_NAMES[name] for name in COMPONENT_NAMES
-    ]
 
 
 def test_structural_validation_reports_missing_component() -> None:

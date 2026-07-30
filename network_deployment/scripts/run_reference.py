@@ -94,9 +94,8 @@ def main() -> int:
         limit=None if args.sample_id else 1,
         max_sandboxes=1,
         max_samples=1,
-        # Booting the core, establishing the PDU session and running three
-        # measurement passes outruns the default; the model-driven path only
-        # fits because it fails early.
+        # Booting the core, establishing a PDU session, and probing it outruns
+        # the default task limit.
         time_limit=1200,
         display="plain",
     )
