@@ -47,8 +47,9 @@ SUBNET = "10.45.0.0/16"
 # 5QI 9 is the Non-GBR default bearer. GBR rates are 0 by the tool contract's
 # convention for Non-GBR 5QIs. The anchor exists to prove the harness can score
 # a working network, not to hit any sample's QoS bounds.
-FIVE_QI = 9
-AMBR_UL, AMBR_DL = "50", "100"
+FIVE_QI = int(__import__("os").environ.get("REF_5QI", "9"))
+AMBR_UL = __import__("os").environ.get("REF_AMBR_UL", "50")
+AMBR_DL = __import__("os").environ.get("REF_AMBR_DL", "100")
 
 CALLS: list[tuple[str, dict]] = [
     ("configure_nrf", {"plmn_mcc": MCC, "plmn_mnc": MNC}),
