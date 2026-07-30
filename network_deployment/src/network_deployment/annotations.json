@@ -1,0 +1,98 @@
+{
+  "hospital-surgery-robot": {
+    "expected_qos": {
+      "five_qi": 80,
+      "service_type": "URLLC",
+      "rationale": "Tests URLLC 5QI 80 inference from remote surgery scenario"
+    },
+    "bottleneck": "knowledge_recall",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "hard"
+  },
+  "energy-distributed-generation-monitoring": {
+    "expected_qos": {
+      "five_qi": 70,
+      "service_type": "mMTC",
+      "rationale": "Tests mMTC 5QI 70 inference from low-rate industrial monitoring"
+    },
+    "bottleneck": "knowledge_recall",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "easy"
+  },
+  "air-quality-sensor-network": {
+    "expected_qos": {
+      "five_qi": 70,
+      "service_type": "mMTC",
+      "rationale": "Tests mMTC 5QI 70 inference from low-bandwidth sensor telemetry"
+    },
+    "bottleneck": "knowledge_recall",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "easy"
+  },
+  "remote-sanitation-truck-fleet": {
+    "expected_qos": {
+      "five_qi": 84,
+      "service_type": "URLLC",
+      "rationale": "Tests URLLC 5QI 84 inference from remote vehicle control with haptic feedback"
+    },
+    "bottleneck": "multi_constraint",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "hard"
+  },
+  "drone-fire-surveillance": {
+    "expected_qos": {
+      "five_qi": 80,
+      "service_type": "URLLC",
+      "rationale": "Tests URLLC 5QI 80 inference from drone remote control with video uplink"
+    },
+    "bottleneck": "multi_constraint",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "medium"
+  },
+  "underwater-rov-fleet": {
+    "expected_qos": {
+      "five_qi": 84,
+      "service_type": "URLLC",
+      "rationale": "Tests URLLC 5QI 84 inference from multi-device 4K video with real-time control"
+    },
+    "bottleneck": "multi_constraint",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "hard"
+  },
+  "greenhouse-environment-monitoring": {
+    "expected_qos": {
+      "five_qi": 72,
+      "service_type": "mMTC",
+      "rationale": "Tests mMTC 5QI 72 inference from periodic low-rate sensor data"
+    },
+    "bottleneck": "contextual_inference",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "easy"
+  },
+  "stadium-interactive-audience-app": {
+    "expected_qos": {
+      "five_qi": 3,
+      "service_type": "eMBB",
+      "rationale": "Tests eMBB 5QI 3 inference from interactive audience app with many concurrent users"
+    },
+    "bottleneck": "contextual_inference",
+    "relevant_specs": [
+      "TS 23.501 \u00a75.7.4"
+    ],
+    "difficulty": "medium"
+  }
+}

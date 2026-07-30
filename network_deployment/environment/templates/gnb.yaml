@@ -1,0 +1,15 @@
+mcc: "REPLACE_MCC"
+mnc: "REPLACE_MNC"
+nci: "0x000000010"
+idLength: 32
+tac: REPLACE_TAC
+linkIp: 0.0.0.0
+ngapIp: 0.0.0.0
+gtpIp: 0.0.0.0
+amfConfigs:
+  - address: amf
+    port: 38412
+slices:
+  - sst: REPLACE_SST
+    sd: "0xREPLACE_SD"
+ignoreStreamIds: true

@@ -1,93 +1,85 @@
-"""Inspect AI task for network deployment: use case → full 5G network."""
+"""Inspect task for configuring a live private 5G network."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from inspect_ai import Task, task
-from inspect_ai.agent import AgentPrompt, AgentSubmit, deepagent, react
-from inspect_ai.dataset import json_dataset
+from inspect_ai.agent import AgentPrompt, react
+from inspect_ai.tool import bash, python
 
-from network_deployment.agent_tools import (
-    configure_amf,
-    configure_gnb,
-    configure_nrf,
-    configure_smf,
-    configure_subscriber,
-    configure_ue,
-    configure_upf,
-    finalize_config,
-)
-from network_deployment.prompts import (
-    build_end_to_end_prompt,
-)
+from network_deployment.dataset import load_dataset, load_subscriber
 from network_deployment.scorer import end_to_end_scorer
 
-PACKAGE_ROOT = Path(__file__).resolve().parent
-FAMILY_ROOT = PACKAGE_ROOT.parents[1]
-_DEFAULT_DATASET = str(PACKAGE_ROOT / "dataset.json")
-_DEFAULT_COMPOSE = str(FAMILY_ROOT / "environment" / "compose.yaml")
-
-_ON_CONTINUE = (
-    "Some deployment components are staged, but the configuration has not been "
-    "accepted yet. Check that NRF, AMF, SMF, UPF, gNB, UE, and subscriber are "
-    "all staged with matching PLMN, TAC, S-NSSAI, DNN, subnet, and subscriber "
-    "identity before calling finalize_config()."
+FAMILY_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_COMPOSE = str(FAMILY_ROOT / "environment" / "compose.yaml")
+FILES = (
+    "nrf.yaml",
+    "amf.yaml",
+    "smf.yaml",
+    "upf.yaml",
+    "gnb.yaml",
+    "ue.yaml",
+    "subscriber.js",
+    "upf-network.sh",
 )
+
+
+def build_prompt(operator_dir: str | Path | None = None) -> str:
+    """Describe the portable filesystem contract exposed to the agent."""
+    subscriber = load_subscriber(operator_dir)
+    files = "\n".join(f"- /config/{name}" for name in FILES)
+    return f"""\
+You are configuring a private 5G standalone network using Open5GS and UERANSIM.
+You will receive an operator work order. Infer its QoS requirements and produce
+a coherent, bootable network configuration.
+
+Use only the Bash and Python tools. Starter files are available read-only in
+/templates. Copy and edit them in /config. Produce all of these files:
+
+{files}
+
+Use this provisioned subscriber consistently:
+- IMSI {subscriber["imsi"]}
+- key {subscriber["key"]}
+- OPc {subscriber["opc"]}
+
+PLMN, TAC, S-NSSAI, DNN, UE subnet, and subscriber identity must agree across
+the files. Replace every REPLACE_* placeholder. Only after every file is
+complete, atomically signal completion with:
+
+    touch /config/READY
+
+Then submit a short summary. Service logs and measurements are intentionally
+hidden; judge the work order and configuration yourself.
+""".strip()
 
 
 @task
 def network_deployment(
-    dataset_path: str | None = None,
+    operator_dir: str | None = None,
     compose_path: str | None = None,
-    agent: str = "react",
 ) -> Task:
-    """End-to-end evaluation: build a 5G network from scratch in an empty sandbox.
-
-    ``agent`` selects the solver scaffold: ``react`` (default) or ``deepagent``.
-    Both keep the same tools, instructions, and finalize_config submit tool, so
-    scoring is identical across the two conditions.
-    """
-    dataset = json_dataset(dataset_path or _DEFAULT_DATASET)
-
-    tools = [
-        configure_nrf(),
-        configure_amf(),
-        configure_smf(),
-        configure_upf(),
-        configure_gnb(),
-        configure_ue(),
-        configure_subscriber(),
-    ]
-    if agent == "deepagent":
-        # deepagent takes instructions as a plain string; an AgentPrompt here
-        # crashes its placeholder expansion at runtime.
-        solver = deepagent(
-            tools=tools,
-            submit=AgentSubmit(tool=finalize_config()),
-            instructions=build_end_to_end_prompt(),
-            on_continue=_ON_CONTINUE,
-        )
-    else:
-        solver = react(
-            tools=tools,
-            submit=AgentSubmit(tool=finalize_config()),
-            prompt=AgentPrompt(
-                instructions=build_end_to_end_prompt(),
-                handoff_prompt=None,
-                assistant_prompt=None,
-                submit_prompt=None,
-            ),
-            on_continue=_ON_CONTINUE,
-        )
-
+    """Configure a 5G network through a portable filesystem contract."""
+    solver = react(
+        tools=[bash(timeout=300), python(timeout=300)],
+        submit=True,
+        prompt=AgentPrompt(
+            instructions=build_prompt(operator_dir),
+            handoff_prompt=None,
+            assistant_prompt=None,
+            submit_prompt=None,
+        ),
+        on_continue="Finish the files, create /config/READY, then submit.",
+    )
     return Task(
-        dataset=dataset,
+        dataset=load_dataset(operator_dir),
         solver=solver,
         scorer=end_to_end_scorer(),
-        sandbox=("docker", compose_path or _DEFAULT_COMPOSE),
+        sandbox=("docker", compose_path or DEFAULT_COMPOSE),
         time_limit=600,
         fail_on_error=0.2,
-        message_limit=30,
+        message_limit=50,
         metadata={"capability": "network_optimisation"},
+        version="3.0.0",
     )

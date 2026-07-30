@@ -1,0 +1,15 @@
+logger:
+  level: info
+sbi:
+  server:
+    no_tls: true
+  client:
+    no_tls: true
+nrf:
+  serving:
+    - plmn_id:
+        mcc: "REPLACE_MCC"
+        mnc: "REPLACE_MNC"
+  sbi:
+    - addr: nrf
+      port: 7777

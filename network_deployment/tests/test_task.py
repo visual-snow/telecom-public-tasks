@@ -1,41 +1,18 @@
-"""Tests for the network_deployment task surface."""
+"""The task gives agents a filesystem, not a bespoke harness."""
 
 from __future__ import annotations
 
+import inspect
 from unittest.mock import patch
 
-from inspect_ai import Task
 from inspect_ai.agent import AgentPrompt
 from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.tool._tool_info import parse_tool_info
 
-from network_deployment.prompts import (
-    build_end_to_end_prompt,
-)
-from network_deployment.task import network_deployment
-
-FORBIDDEN_PROMPT_TERMS = (
-    "benchmark",
-    "eval",
-    "evaluation",
-    "score",
-    "scoring",
-    "judging",
-    "customer service request",
-)
+from network_deployment.task import build_prompt, network_deployment
 
 
-def test_network_deployment_builds_an_inspect_task() -> None:
-    task = network_deployment()
-    assert isinstance(task, Task)
-
-
-def test_network_deployment_loads_default_dataset() -> None:
-    task = network_deployment()
-    assert task.dataset is not None
-
-
-def test_network_deployment_disables_react_default_prompt_boilerplate() -> None:
+def _react_arguments() -> dict[str, object]:
     captured: dict[str, object] = {}
 
     def fake_react(**kwargs: object) -> object:
@@ -44,79 +21,76 @@ def test_network_deployment_disables_react_default_prompt_boilerplate() -> None:
 
     with (
         patch(
-            "network_deployment.task.json_dataset",
+            "network_deployment.task.load_dataset",
             return_value=MemoryDataset([Sample(input="configure the network")]),
         ),
         patch("network_deployment.task.react", side_effect=fake_react),
     ):
         network_deployment()
+    return captured
 
-    prompt = captured["prompt"]
+
+def test_agent_gets_only_standard_bash_and_python() -> None:
+    tools = [
+        parse_tool_info(tool).description
+        for tool in _react_arguments()["tools"]  # type: ignore[index]
+    ]
+
+    assert tools == [
+        "Use this function to execute bash commands.",
+        (
+            "Use the python function to execute Python code.\n\n"
+            "The Python tool executes single-run Python scripts. Important notes:\n"
+            "1. Each execution is independent - no state is preserved between runs\n"
+            "2. You must explicitly use print() statements to see any output\n"
+            "3. Simply writing expressions (like in notebooks) will not display results\n"
+            "4. The script cannot accept interactive input during execution\n"
+            "5. Return statements alone won't produce visible output\n"
+            "6. All variables and imports are cleared between executions\n"
+            "7. Standard output (via print()) is the only way to see results"
+        ),
+    ]
+    assert _react_arguments()["submit"] is True
+
+
+def test_task_has_no_agent_harness_selector() -> None:
+    assert tuple(inspect.signature(network_deployment).parameters) == (
+        "operator_dir",
+        "compose_path",
+    )
+
+
+def test_prompt_defines_the_file_contract() -> None:
+    prompt = build_prompt()
+
+    for name in (
+        "nrf.yaml",
+        "amf.yaml",
+        "smf.yaml",
+        "upf.yaml",
+        "gnb.yaml",
+        "ue.yaml",
+        "subscriber.js",
+        "upf-network.sh",
+    ):
+        assert name in prompt
+    assert "/templates" in prompt
+    assert "/config/READY" in prompt
+
+
+def test_react_uses_only_the_assignment_prompt() -> None:
+    prompt = _react_arguments()["prompt"]
+
     assert isinstance(prompt, AgentPrompt)
-    assert prompt.instructions == build_end_to_end_prompt()
+    assert prompt.instructions == build_prompt()
     assert prompt.handoff_prompt is None
     assert prompt.assistant_prompt is None
     assert prompt.submit_prompt is None
 
 
-def test_network_deployment_uses_compact_tool_loop() -> None:
-    captured: dict[str, object] = {}
+def test_task_uses_inspect_docker_lifecycle() -> None:
+    task = network_deployment()
 
-    def fake_react(**kwargs: object) -> object:
-        captured.update(kwargs)
-        return lambda *_args, **_kwargs: None
-
-    with (
-        patch(
-            "network_deployment.task.json_dataset",
-            return_value=MemoryDataset([Sample(input="configure the network")]),
-        ),
-        patch("network_deployment.task.react", side_effect=fake_react),
-    ):
-        task = network_deployment()
-
-    tool_names = [parse_tool_info(tool).name for tool in captured["tools"]]  # type: ignore[index]
-    assert "think" not in tool_names
-    assert task.message_limit == 30
-
-
-def test_network_deployment_prompt_has_no_agent_visible_leakage() -> None:
-    prompt = build_end_to_end_prompt().lower()
-    for term in FORBIDDEN_PROMPT_TERMS:
-        assert term not in prompt
-
-
-def test_network_deployment_prompt_reads_like_engineering_assignment() -> None:
-    prompt = build_end_to_end_prompt()
-    assert "operator work order" in prompt
-    assert "Open5GS" in prompt
-    assert "UERANSIM" in prompt
-    assert "999700000000001" in prompt
-    assert "465B5CE8B199B49FAA5F0A2EE238A6BC" in prompt
-    assert "E8ED289DEBA952E4283B54E88E6183CA" in prompt
-    assert "PLMN 999/70" not in prompt
-    assert "10.45.0.0" not in prompt
-    assert "finalize the configuration" in prompt
-    assert "Identifiers shared between components must agree" in prompt
-
-
-def test_network_deployment_continue_prompt_uses_engineering_language() -> None:
-    captured: dict[str, object] = {}
-
-    def fake_react(**kwargs: object) -> object:
-        captured.update(kwargs)
-        return lambda *_args, **_kwargs: None
-
-    with (
-        patch(
-            "network_deployment.task.json_dataset",
-            return_value=MemoryDataset([Sample(input="configure the network")]),
-        ),
-        patch("network_deployment.task.react", side_effect=fake_react),
-    ):
-        network_deployment()
-
-    on_continue = str(captured["on_continue"]).lower()
-    assert "benchmark" not in on_continue
-    assert "score" not in on_continue
-    assert "staged" in on_continue
+    assert task.sandbox is not None
+    assert task.sandbox.type == "docker"
+    assert task.message_limit == 50

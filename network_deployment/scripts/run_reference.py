@@ -1,20 +1,4 @@
-"""Run one sample with a known-good configuration instead of a model.
-
-This is the family's calibration anchor. Without it a score of 0.000 is
-ambiguous: it could mean the model configured the network wrongly, or it could
-mean the harness cannot score any configuration as passing. Every measurement
-this family produces rests on knowing which.
-
-The reference config is not invented. The subscriber identity is the one the
-prompt hands the agent, and the PLMN is that IMSI's own prefix, since an IMSI
-is MCC + MNC + MSIN. Everything else is the minimum that satisfies the six
-documented consistency invariants.
-
-    uv run python scripts/run_reference.py            # expect a non-zero score
-    uv run python scripts/run_reference.py --sample-id air-quality-sensor-network
-
-A zero here means the harness is broken, not the model.
-"""
+"""Run one known-good filesystem submission through the live grader."""
 
 from __future__ import annotations
 
@@ -23,110 +7,80 @@ import sys
 from pathlib import Path
 
 from inspect_ai import eval as inspect_eval
-from inspect_ai.model import ModelOutput, get_model
+from inspect_ai.solver import Generate, TaskState, solver
+from inspect_ai.util import sandbox
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from network_deployment.task import network_deployment  # noqa: E402
 
-# Handed to the agent verbatim by END_TO_END_PROMPT.
-IMSI = "999700000000001"
-KEY = "465B5CE8B199B49FAA5F0A2EE238A6BC"
-OPC = "E8ED289DEBA952E4283B54E88E6183CA"
+VALUES = {
+    "REPLACE_MCC": "999",
+    "REPLACE_MNC": "70",
+    "REPLACE_TAC": "1",
+    "REPLACE_SST": "1",
+    "REPLACE_SD": "000001",
+    "REPLACE_DNN": "internet",
+    "REPLACE_UE_GATEWAY_CIDR": "10.45.0.1/16",
+    "REPLACE_UE_SUBNET": "10.45.0.0/16",
+    "REPLACE_IMSI": "999700000000001",
+    "REPLACE_KEY": "465B5CE8B199B49FAA5F0A2EE238A6BC",
+    "REPLACE_OPC": "E8ED289DEBA952E4283B54E88E6183CA",
+    "REPLACE_AMBR_UL_VALUE": "50",
+    "REPLACE_AMBR_UL_UNIT": "2",
+    "REPLACE_AMBR_DL_VALUE": "100",
+    "REPLACE_AMBR_DL_UNIT": "2",
+    "REPLACE_5QI": "9",
+    "REPLACE_ARP": "1",
+}
 
-# The IMSI's own prefix: MCC 999, MNC 70. Choosing anything else leaves the UE
-# outside the network it is attaching to, which is the failure that zeroed
-# every sample of the first measured run. Override to probe the failure rung
-# of the ladder (e.g. REF_MCC=001 REF_MNC=01 should score 0.000).
-MCC = __import__("os").environ.get("REF_MCC", "999")
-MNC = __import__("os").environ.get("REF_MNC", "70")
 
-TAC = 1
-SST, SD = 1, "000001"
-DNN = "internet"
-SUBNET = "10.45.0.0/16"
+@solver
+def reference_submission():
+    async def solve(state: TaskState, _generate: Generate) -> TaskState:
+        script = f"""\
+from pathlib import Path
+values = {VALUES!r}
+target = Path("/config")
+for source in Path("/templates").iterdir():
+    text = source.read_text()
+    for old, new in values.items():
+        text = text.replace(old, new)
+    (target / source.name).write_text(text)
+assert not any("REPLACE_" in path.read_text() for path in target.iterdir())
+(target / "READY").touch()
+"""
+        result = await sandbox("workspace").exec(["python", "-c", script], timeout=10)
+        if not result.success:
+            raise RuntimeError(result.stderr or result.stdout)
+        return state
 
-# 5QI 9 is the Non-GBR default bearer. GBR rates are 0 by the tool contract's
-# convention for Non-GBR 5QIs. The anchor exists to prove the harness can score
-# a working network, not to hit any sample's QoS bounds.
-FIVE_QI = int(__import__("os").environ.get("REF_5QI", "9"))
-AMBR_UL = __import__("os").environ.get("REF_AMBR_UL", "50")
-AMBR_DL = __import__("os").environ.get("REF_AMBR_DL", "100")
-
-CALLS: list[tuple[str, dict]] = [
-    ("configure_nrf", {"plmn_mcc": MCC, "plmn_mnc": MNC}),
-    ("configure_amf", {"plmn_mcc": MCC, "plmn_mnc": MNC, "tac": TAC, "sst": SST, "sd": SD}),
-    ("configure_smf", {"dnn": DNN, "subnet": SUBNET, "sst": SST, "sd": SD}),
-    ("configure_upf", {"dnn": DNN, "subnet": SUBNET}),
-    ("configure_gnb", {"plmn_mcc": MCC, "plmn_mnc": MNC, "tac": TAC, "sst": SST, "sd": SD}),
-    ("configure_ue", {
-        "imsi": IMSI, "key": KEY, "opc": OPC,
-        "plmn_mcc": MCC, "plmn_mnc": MNC, "sst": SST, "sd": SD, "dnn": DNN,
-    }),
-    ("configure_subscriber", {
-        "imsi": IMSI, "key": KEY, "opc": OPC,
-        "five_qi": FIVE_QI, "arp_priority": 1,
-        "ambr_ul_mbps": AMBR_UL, "ambr_dl_mbps": AMBR_DL,
-        "gbr_ul_mbps": "0", "gbr_dl_mbps": "0",
-        "sst": SST, "sd": SD, "dnn": DNN,
-    }),
-    ("finalize_config", {"reasoning": "Reference configuration; PLMN is the IMSI prefix."}),
-]
+    return solve
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sample-id", default=None)
+    parser.add_argument("--sample-id")
     args = parser.parse_args()
 
-    model = get_model(
-        "mockllm/model",
-        custom_outputs=[
-            ModelOutput.for_tool_call("mockllm/model", name, arguments)
-            for name, arguments in CALLS
-        ],
-    )
-
+    task = network_deployment()
+    task.solver = reference_submission()
     logs = inspect_eval(
-        network_deployment(),
-        model=model,
+        task,
+        model="mockllm/model",
         sample_id=args.sample_id,
         limit=None if args.sample_id else 1,
         max_sandboxes=1,
         max_samples=1,
-        # Booting the core, establishing a PDU session, and probing it outruns
-        # the default task limit.
         time_limit=1200,
         display="plain",
     )
-
-    log = logs[0]
-    if not log.samples:
-        print(f"no samples completed; status {log.status}")
-        return 1
-
-    sample = log.samples[0]
-    if not sample.scores:
-        print(f"sample {sample.id} produced no score; status {log.status}")
-        if sample.error:
-            print(f"error: {sample.error.message[:300]}")
-        return 1
-    score = list(sample.scores.values())[0]
+    sample = logs[0].samples[0]
+    score = next(iter(sample.scores.values()))
     value = score.value
     value = value.get("dt_ev_score") if isinstance(value, dict) else value
-    bucket = (score.metadata or {}).get("outcome_bucket")
-
-    print()
-    print(f"sample:  {sample.id}")
-    print(f"score:   {value}")
-    print(f"bucket:  {bucket}")
-    print(f"detail:  {(score.explanation or '')[:200]}")
-    print()
-    if value:
-        print("ANCHOR OK: the harness scores a working network above zero.")
-        return 0
-    print("ANCHOR FAILED: a known-good config scored zero, so the harness is suspect.")
-    return 1
+    print(f"sample: {sample.id}\nscore: {value}\ndetail: {score.explanation}")
+    return 0 if value else 1
 
 
 if __name__ == "__main__":

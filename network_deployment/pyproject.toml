@@ -4,16 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "network-deployment"
-version = "2.0.0"
+version = "3.0.0"
 description = "network_deployment: configure a 5G core from an operator work order, boot it, and measure live KPIs"
 requires-python = ">=3.14"
 dependencies = [
-    # deepagent arrived in inspect-ai 0.3.213
     "inspect-ai>=0.3.213",
-    "pydantic>=2.13.3",
-    "pyyaml>=6.0",
-    # the openrouter provider needs it
-    "openai>=1.0",
 ]
 
 [project.entry-points.inspect_ai]

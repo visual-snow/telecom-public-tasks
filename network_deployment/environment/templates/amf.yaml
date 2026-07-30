@@ -1,0 +1,30 @@
+logger:
+  level: info
+sbi:
+  server:
+    no_tls: true
+  client:
+    no_tls: true
+amf:
+  sbi:
+    addr: amf
+    port: 7777
+  ngap:
+    addr: amf
+  guami:
+    - plmn_id: {mcc: "REPLACE_MCC", mnc: "REPLACE_MNC"}
+      amf_id: {region: 2, set: 1}
+  tai:
+    - plmn_id: {mcc: "REPLACE_MCC", mnc: "REPLACE_MNC"}
+      tac: REPLACE_TAC
+  plmn_support:
+    - plmn_id: {mcc: "REPLACE_MCC", mnc: "REPLACE_MNC"}
+      s_nssai:
+        - {sst: REPLACE_SST, sd: "REPLACE_SD"}
+  security:
+    integrity_order: [NIA2, NIA1, NIA0]
+    ciphering_order: [NEA0, NEA1, NEA2]
+  network_name: {full: Open5GS}
+  amf_name: open5gs-amf0
+nrf:
+  sbi: {addr: nrf, port: 7777}

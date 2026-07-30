@@ -1,0 +1,9 @@
+logger:
+  level: info
+upf:
+  pfcp:
+    - {addr: 0.0.0.0, port: 8805}
+  gtpu:
+    - {addr: 0.0.0.0, advertise: upf}
+  subnet:
+    - {addr: REPLACE_UE_GATEWAY_CIDR, dnn: REPLACE_DNN}

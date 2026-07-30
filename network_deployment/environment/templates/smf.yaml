@@ -1,0 +1,32 @@
+logger:
+  level: info
+sbi:
+  server:
+    no_tls: true
+  client:
+    no_tls: true
+nrf:
+  sbi:
+    - {addr: nrf, port: 7777}
+upf:
+  pfcp:
+    - {addr: upf}
+smf:
+  sbi:
+    - addr: smf
+      port: 7777
+  info:
+    - s_nssai:
+        - sst: REPLACE_SST
+          sd: "REPLACE_SD"
+          dnn: [REPLACE_DNN]
+  pfcp:
+    - {addr: 0.0.0.0, port: 8805}
+  gtpc:
+    - {addr: 0.0.0.0}
+  gtpu:
+    - {addr: 0.0.0.0}
+  subnet:
+    - {addr: REPLACE_UE_GATEWAY_CIDR, dnn: REPLACE_DNN}
+  dns: [8.8.8.8, 8.8.4.4]
+  mtu: 1400
