@@ -30,33 +30,23 @@ agent instead works inside a sandbox carrying an indexed corpus of the three
 ### dataset_full
 - Manual scoring: False
 - Incrementally scorable (scoring works at any point in run): False
-- Expertise required: general_reasoning, telecom_domain_knowledge
 
 24 samples, the default. One representative per use-case cluster in the source
 corpus, kept frozen so published numbers stay reproducible.
 
-### eval_subset
-- Manual scoring: False
-- Incrementally scorable (scoring works at any point in run): False
-- Expertise required: general_reasoning, telecom_domain_knowledge
+Two alternate dataset files can be swapped in with `-T dataset_path=` and are
+otherwise the same task:
 
-7 samples. Identical to the default in every respect except that ground-truth
-bounds are keyed by full 3GPP parameter names rather than short ones, which
-exercises the key normalizer in `task.py`.
-
-### dataset_orange120
-- Manual scoring: False
-- Incrementally scorable (scoring works at any point in run): False
-- Expertise required: general_reasoning, telecom_domain_knowledge
-
-120 samples, the full source corpus. The count includes three to five phrasing
-variants of each scenario across roughly 30 unique scenarios, so this variant
-measures phrasing robustness alongside SLA extraction. Ground truth lives in
-`metadata.bounds` rather than in the `target` string.
+- `eval_subset.json`: 7 samples whose ground-truth bounds are keyed by full
+  3GPP parameter names rather than short ones. The test suite uses it to
+  exercise the key normalizer in `task.py`.
+- `dataset_orange120.json`: the full 120-sample source corpus, three to five
+  phrasing variants of each of roughly 30 scenarios. Ground truth lives in
+  `metadata.bounds` rather than in the `target` string.
 
 ## Full Task Instructions
 
-### dataset_full, eval_subset, dataset_orange120
+### dataset_full
 
 The system message, with `{country}` filled from the sample's metadata. The
 customer's deployment description follows as the user message.

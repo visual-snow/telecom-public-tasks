@@ -110,26 +110,21 @@ recognise the 3GPP service class behind the description and recall the QoS
 profile that class implies. Hedging is not rewarded: a wide range that contains
 the ground truth still loses credit at both endpoints.
 
-Three dataset variants ship: 24 samples by default, a 7-sample subset that
-exercises the key normalizer, and a 120-sample variant that measures phrasing
-robustness.
+24 samples.
 
 _For more information, see [Extract SLA Ranges from a Customer Request](./optimal_sla)._
-#### Key Tasks
-| Task Name | Expertise |
-|---|---|
-| dataset_full | general_reasoning, telecom_domain_knowledge |
-| eval_subset | general_reasoning, telecom_domain_knowledge |
-| dataset_orange120 | general_reasoning, telecom_domain_knowledge |
+#### Task Variants
+- `dataset_full`
 
-## Deploy a 5G Network to Meet a Work Order
+## Configure a Private 5G Standalone Network
 Subdirectory: `network_deployment`
 Version: `1.0.0`
 
-The agent is given an operator work order in plain language and has to configure
-a private 5G standalone network that delivers the QoS the described service
-needs, configuring seven components from scratch: NRF, AMF, SMF, UPF, gNB, UE,
-and a subscriber record with its QoS profile.
+The task is to configure a private 5G standalone network from scratch, seven
+components in all: NRF, AMF, SMF, UPF, gNB, UE, and a subscriber record with
+its QoS profile. Each variant gives the agent a different operator work order
+in plain language, and the network has to deliver the QoS the described
+service needs.
 
 The work order names a use case rather than a QoS class, so the agent has to
 infer the 3GPP service class and pick the 5QI, ARP, AMBR and GBR values that
@@ -142,18 +137,21 @@ establishes a PDU session, applies the sample's impairment profile, and measures
 latency and throughput against bounds drawn from 3GPP TS 23.501. About five
 minutes per sample.
 
-_For more information, see [Deploy a 5G Network to Meet a Work Order](./network_deployment)._
-#### Key Tasks
-| Task Name | Expertise |
-|---|---|
-| air-quality-sensor-network | software_engineering, telecom_domain_knowledge |
-| drone-fire-surveillance | software_engineering, telecom_domain_knowledge |
-| energy-distributed-generation-monitoring | software_engineering, telecom_domain_knowledge |
-| greenhouse-environment-monitoring | software_engineering, telecom_domain_knowledge |
-| hospital-surgery-robot | software_engineering, telecom_domain_knowledge |
-| remote-sanitation-truck-fleet | software_engineering, telecom_domain_knowledge |
-| stadium-interactive-audience-app | software_engineering, telecom_domain_knowledge |
-| underwater-rov-fleet | software_engineering, telecom_domain_knowledge |
+_For more information, see [Configure a Private 5G Standalone Network](./network_deployment)._
+#### Task Variants
+
+All eight variants share the same instructions, tools, and scoring; they differ
+in the work order the agent receives and in the hidden QoS bounds it is
+measured against.
+
+- `air-quality-sensor-network`
+- `drone-fire-surveillance`
+- `energy-distributed-generation-monitoring`
+- `greenhouse-environment-monitoring`
+- `hospital-surgery-robot`
+- `remote-sanitation-truck-fleet`
+- `stadium-interactive-audience-app`
+- `underwater-rov-fleet`
 
 ## All Tasks
 
@@ -170,8 +168,6 @@ network_deployment/remote-sanitation-truck-fleet
 network_deployment/stadium-interactive-audience-app
 network_deployment/underwater-rov-fleet
 optimal_sla/dataset_full
-optimal_sla/dataset_orange120
-optimal_sla/eval_subset
 ```
 
 ## Held Back
