@@ -2,7 +2,7 @@
 
 The retrieval engine behind [Rowter](https://github.com/rawrter) — pluggable embedders, a
 ChromaDB vector store, chunking, and an `ingest`/`search` pipeline.
-[`rowter`](https://github.com/rawrter/rowter)'s search tools call into it.
+[`rowter`](../rowter/)'s search tools call into it.
 
 ## Quick start
 

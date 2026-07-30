@@ -1,17 +1,18 @@
 """MCP wiring for the retrieval variant.
 
-The telco-expert server runs over stdio inside the agent's own sandbox, so
-there is no HTTP transport and no second container; Inspect starts it on
-demand. The image carries the service-requirements collection and nothing
-else, so the other corpora the server knows about are skipped at startup and
-the agent can only reach this one.
+The rowter-mcp server (the retrieval toolkit's stdio MCP entry point) runs
+inside the agent's own sandbox, so there is no HTTP transport and no second
+container; Inspect starts it on demand. The image carries the
+service-requirements collection and nothing else, so the other corpora the
+server knows about are skipped at startup, and the ``mcp_tools`` filter below
+keeps the always-available catalog tools out of the agent's reach.
 """
 
 from __future__ import annotations
 
 from inspect_ai.tool import ToolSource, mcp_server_sandbox, mcp_tools
 
-SERVER_ROOT = "/opt/telco/server/rowter"
+SERVER_ROOT = "/opt/telco/server/mcp"
 
 # Only the requirements corpus. The 3GPP wiki and the software catalog would
 # let the agent search well outside what this family measures.
@@ -23,16 +24,7 @@ def retrieval_server():
     return mcp_server_sandbox(
         name="telco",
         command="uv",
-        args=[
-            "run",
-            "--project",
-            SERVER_ROOT,
-            "--with",
-            # mcp 2.0 dropped Server.list_tools; the server targets 1.x.
-            "mcp<2",
-            "python",
-            f"{SERVER_ROOT}/scripts/rowter_mcp_server.py",
-        ],
+        args=["run", "--project", SERVER_ROOT, "rowter-mcp"],
     )
 
 

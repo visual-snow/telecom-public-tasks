@@ -1,5 +1,5 @@
 [project]
-name = "toolkit"
+name = "rowter-toolkit"
 version = "0.3.0"
 description = "Retrieval primitives: pluggable embedders, vector stores, chunking, ingest/search pipeline"
 readme = "README.md"
@@ -20,19 +20,26 @@ docx = ["python-docx>=1.0.0"]
 [project.scripts]
 toolkit = "toolkit.cli:main"
 
+# Vendored copy: the studio workspace's testkit dev-dep is dropped because the
+# sandbox never runs this package's tests.
 [dependency-groups]
 dev = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "pytest-randomly>=3.15",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/toolkit"]
 pythonpath = ["."]
-addopts = "--import-mode=importlib -m 'not network'"
+addopts = "--import-mode=importlib -m 'not contract and not network'"
 asyncio_mode = "auto"
 markers = [
+    "contract: runs a real external boundary (Chroma/HTTP/qmd); off the fast PR gate",
     "network: requires network access; skipped by default",
+    "slow: slower than a unit test; informational",
+    "guardrail: architecture-contract test (layering, naming, freezes)",
 ]
 
 [tool.uv.sources]

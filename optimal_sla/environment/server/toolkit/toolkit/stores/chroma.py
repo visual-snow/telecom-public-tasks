@@ -2,8 +2,17 @@
 
 from __future__ import annotations
 
+import threading
+
 from toolkit.stores.errors import VectorStoreOpenError
 from toolkit.types import SearchResult
+
+# chromadb's PersistentClient mutates a process-global SharedSystemClient, so two
+# threads constructing clients at once corrupt it (KeyError / "'RustBindingsAPI'
+# object has no attribute 'bindings'"). Serialize every open process-wide so a
+# concurrent burst cannot race the shared client. Opens are fast and the caller
+# caches stores, so this lock is not a throughput bottleneck.
+_CHROMA_OPEN_LOCK = threading.Lock()
 
 
 class ChromaStore:
@@ -26,29 +35,30 @@ class ChromaStore:
         if not create and not _Path(path).is_dir():
             raise VectorStoreOpenError(f"Vector store path not found: {path}")
 
-        try:
-            self._client = chromadb.PersistentClient(
-                path=path,
-                settings=Settings(anonymized_telemetry=False),
-            )
-        except (KeyError, AttributeError) as exc:
-            raise VectorStoreOpenError(
-                f"Failed to open vector store at {path}: {exc}"
-            ) from exc
+        with _CHROMA_OPEN_LOCK:
+            try:
+                self._client = chromadb.PersistentClient(
+                    path=path,
+                    settings=Settings(anonymized_telemetry=False),
+                )
+            except (KeyError, AttributeError) as exc:
+                raise VectorStoreOpenError(
+                    f"Failed to open vector store at {path}: {exc}"
+                ) from exc
 
-        if create:
-            self._collection = self._client.get_or_create_collection(
-                name=collection_name,
-                metadata={"hnsw:space": "cosine"},
-            )
-            return
+            if create:
+                self._collection = self._client.get_or_create_collection(
+                    name=collection_name,
+                    metadata={"hnsw:space": "cosine"},
+                )
+                return
 
-        try:
-            self._collection = self._client.get_collection(name=collection_name)
-        except NotFoundError as exc:
-            raise VectorStoreOpenError(
-                f'Collection "{collection_name}" not found at {path}'
-            ) from exc
+            try:
+                self._collection = self._client.get_collection(name=collection_name)
+            except NotFoundError as exc:
+                raise VectorStoreOpenError(
+                    f'Collection "{collection_name}" not found at {path}'
+                ) from exc
 
     def add(
         self,

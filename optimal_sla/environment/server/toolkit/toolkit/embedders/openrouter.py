@@ -56,7 +56,19 @@ class OpenRouterEmbedder:
         data = response.json()
         self.last_usage = _parse_usage(data.get("usage"))
 
-        return [item["embedding"] for item in data["data"]]
+        return _embeddings_by_input_index(data["data"], input_count=len(texts))
+
+
+def _embeddings_by_input_index(
+    items: list[dict],
+    *,
+    input_count: int,
+) -> list[list[float]]:
+    if len(items) != input_count:
+        raise ValueError(
+            f"embedding response returned {len(items)} items for {input_count} inputs"
+        )
+    return [item["embedding"] for item in sorted(items, key=lambda item: item["index"])]
 
 
 def _parse_usage(raw: object) -> dict[str, int | float] | None:

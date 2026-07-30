@@ -16,9 +16,9 @@ COPY server/ /opt/telco/server/
 COPY corpus/ /opt/telco/corpus/
 
 # Resolve the server's dependency tree at build time so the first tool call
-# does not pay for it. rowter pulls toolkit and rowter-plugins by path.
-RUN uv sync --project /opt/telco/server/rowter \
- && uv run --project /opt/telco/server/rowter --with "mcp<2" python -c "import chromadb, mcp"
+# does not pay for it. rowter-mcp pulls rowter-toolkit and rowter-plugins by path.
+RUN uv sync --project /opt/telco/server/mcp \
+ && uv run --project /opt/telco/server/mcp python -c "import chromadb, mcp, rowter_mcp"
 
 ENV ROWTER_DATA_DIR=/opt/telco/corpus
 

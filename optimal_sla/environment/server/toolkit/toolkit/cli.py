@@ -5,8 +5,6 @@ Usage:
     toolkit search "query"
     toolkit info
 
-`rag-toolkit` remains as a compatibility alias for the same entry point.
-
 All defaults live in `toolkit/config.py` — touch them there, not here.
 """
 
@@ -79,17 +77,19 @@ def _run_ingest(args) -> None:
 
     store = ChromaStore(path=args.db_path, collection_name=args.collection)
     embedder = OpenRouterEmbedder(model=args.model)
+    progress_path = Path(args.directory) / ".toolkit_progress.json" if args.resume else None
     stats = ingest(
-        directory=Path(args.directory),
+        source=Path(args.directory),
         store=store,
         embedder=embedder,
         chunk_size=args.chunk_size,
         batch_size=args.batch_size,
-        glob=args.glob,
+        file_glob=args.glob,
         resume=args.resume,
+        progress_path=progress_path,
     )
     print(
-        f"Ingested {stats.files_processed} files / {stats.chunks_added} chunks "
+        f"Ingested {stats.files_processed} files / {stats.chunks_stored} chunks "
         f"into {store.collection_name}"
     )
 
@@ -106,8 +106,8 @@ def _run_search(args) -> None:
         print("(no results)")
         return
     for r in results:
-        print(f"- {r.id}  ({r.score:.3f})")
-        snippet = r.document.replace("\n", " ")
+        print(f"- {r.doc_id}  ({r.distance:.3f})")
+        snippet = r.text.replace("\n", " ")
         print(f"    {snippet[:200]}")
 
 
