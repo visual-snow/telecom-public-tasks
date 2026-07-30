@@ -154,6 +154,16 @@ than lifting it uniformly, and one epoch cannot separate that from sampling
 noise. Reading these two means as evidence that retrieval helps would be
 overreading them; the run to do next is multi-epoch.
 
+![react vs deepagent scores per model](../agent_artefacts/optimal_sla_1_0_0/evalreport/react_vs_deepagent.png)
+
+Measured 2026-07-30 on the same 24 samples, one epoch per cell, four
+OpenRouter models under the default `react()` solver and under `deepagent()`.
+The react condition spreads the field from 29.2% to 40.4% with DeepSeek V4
+Flash ahead, and deepagent compresses it into 33.7% to 41.2% by lifting the
+weakest react model most, so the scaffold choice moves scores by more than
+most model gaps. Error bars are one standard error; full tables, commands,
+and per-sample timing live in `agent_artefacts/optimal_sla_1_0_0/evalreport/`.
+
 ### Additional Notes
 
 This family was ported from

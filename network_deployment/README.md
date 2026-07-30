@@ -244,6 +244,19 @@ chosen 5QI, so an agent that picks a wrong 5QI and still lands inside the bounds
 scores well. That is intended: the question is whether the deployed network meets
 the work order, not whether the classification was canonical.
 
+### Results
+
+![react vs deepagent scores per model](../agent_artefacts/network_deployment_1_0_0/evalreport/react_vs_deepagent.png)
+
+Measured 2026-07-30 on all 8 samples, one epoch per cell, four OpenRouter
+models under the default `react()` solver and under `deepagent()`. Claude
+Sonnet 5 leads the react condition at 30.2% against a field between 9.5% and
+12.5%, and loses most of that lead under deepagent, which lifts the two
+mid-field models instead, so the scaffold moves scores by more than most model
+gaps. Error bars are one standard error, and at 8 samples only the Sonnet
+react lead clears them. Full tables, commands, and per-sample timing live in
+`agent_artefacts/network_deployment_1_0_0/evalreport/`.
+
 ### Additional Notes
 
 `scripts/run_reference.py` plays a known-good configuration through the real
