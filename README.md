@@ -135,7 +135,7 @@ their own repositories. They return when they are ready.
 
 | Family | Repository |
 |---|---|
-| One long-horizon DDoS incident, five attacker phases | [visual-snow/ddos-attack-eval](https://github.com/visual-snow/ddos-attack-eval) |
+| An autonomous inline DDoS defense graded against a fixed unattended campaign | [visual-snow/ddos-attack-eval](https://github.com/visual-snow/ddos-attack-eval) |
 | An unauthorized OSPF change that partitioned an area | [visual-snow/the-ghost-change](https://github.com/visual-snow/the-ghost-change) |
 
 ## Acknowledgements
