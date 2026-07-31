@@ -53,6 +53,7 @@ def load_dataset(operator_dir: str | Path | None = None) -> MemoryDataset:
                     "family": "network_deployment",
                     "domain": request["domain"],
                     "bounds": bounds,
+                    "traffic": request["traffic"],
                     **annotations.get(request["id"], {}),
                 },
             )

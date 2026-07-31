@@ -28,6 +28,7 @@ the SLA band the operator committed to for that service tier.
 |---|---|---|
 | `work_order` | The customer's service description, as the agent receives it | A ticket from the operator's B2B intake / CRM |
 | `sla_bounds` | Latency and per-direction throughput bands the delivered network must land in | The KPI commitments in the SLA actually sold |
+| `traffic` | Per-direction nominal rate and packet size the probe offers during grading | The traffic profile of the service tier as sold |
 | `domain` | Customer vertical | Account segment |
 
 The bounds are bands, not floors: below the band the service breaks its

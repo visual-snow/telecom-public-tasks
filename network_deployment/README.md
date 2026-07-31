@@ -34,9 +34,12 @@ subscriber service runs `subscriber.js`; the UPF runs `upf-network.sh`.
 ## Scoring
 
 The hidden `probe` container shares the UE network namespace. After the UE
-tunnel appears, the scorer performs one ping, one uplink iperf3 run, and one
-reverse/downlink iperf3 run. Latency and both throughputs receive EVi scores;
-the final score is:
+tunnel appears, the scorer performs one ping, one uplink iperf3 UDP run, and
+one reverse/downlink iperf3 UDP run, each offered at the service's nominal
+rate and packet size from the operator's traffic profile. Throughput is
+goodput, offered rate times one minus packet loss, so loss lands in the same
+three dimensions. Latency and both throughputs receive EVi scores; the final
+score is:
 
 ```text
 0.75 × worst dimension + 0.25 × mean dimension

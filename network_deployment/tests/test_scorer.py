@@ -24,6 +24,10 @@ BOUNDS = {
     "uplink_mbps": {"min": 2.0, "max": 16.0},
     "downlink_mbps": {"min": 2.0, "max": 16.0},
 }
+TRAFFIC = {
+    "uplink": {"rate_mbps": 16.0, "packet_bytes": 1200},
+    "downlink": {"rate_mbps": 16.0, "packet_bytes": 250},
+}
 
 
 def _result(stdout: str = "", *, success: bool = True, stderr: str = ""):
@@ -37,16 +41,39 @@ def _state() -> TaskState:
         epoch=1,
         input="configure",
         messages=[],
-        metadata={"bounds": BOUNDS, "expected_qos": {"five_qi": 80}},
+        metadata={"bounds": BOUNDS, "traffic": TRAFFIC, "expected_qos": {"five_qi": 80}},
     )
+
+
+def test_latency_below_band_gets_evi_ramp_not_full_credit() -> None:
+    bounds = {
+        "latency_ms": {"min": 170.0, "max": 350.0},
+        "uplink_mbps": {"min": 0.01, "max": 0.5},
+        "downlink_mbps": {"min": 0.01, "max": 0.5},
+    }
+
+    total, scores = compute_kpi_fit((0.605, 0.0, 0.0), bounds)
+
+    lat = 1 / (-(10 / 170.0) * 0.605 + 11)
+    zero = 1 / 11
+    assert scores["latency_ms"] == pytest.approx(lat)
+    assert scores["uplink_mbps"] == pytest.approx(zero)
+    assert scores["downlink_mbps"] == pytest.approx(zero)
+    assert total == pytest.approx(0.75 * zero + 0.25 * (lat + 2 * zero) / 3)
 
 
 def test_probe_parsers_and_kpi_fit() -> None:
     ping = "rtt min/avg/max/mdev = 1.100/3.250/8.000/0.500 ms"
-    iperf = json.dumps({"end": {"sum_sent": {"bits_per_second": 10_000_000}}})
+    clean = json.dumps(
+        {"end": {"sum": {"bits_per_second": 10_000_000, "lost_percent": 0}}}
+    )
+    lossy = json.dumps(
+        {"end": {"sum": {"bits_per_second": 10_000_000, "lost_percent": 20}}}
+    )
 
     assert _parse_ping(ping) == 3.25
-    assert _parse_iperf(iperf, "sum_sent") == 10
+    assert _parse_iperf(clean) == 10
+    assert _parse_iperf(lossy) == pytest.approx(8)
     assert compute_kpi_fit((3, 10, 10), BOUNDS)[0] == 1
 
 
@@ -70,11 +97,13 @@ async def test_one_live_measurement_is_scored(monkeypatch) -> None:
                 _result(),
                 _result("rtt min/avg/max/mdev = 1.0/3.0/4.0/0.2 ms"),
                 _result(
-                    json.dumps({"end": {"sum_sent": {"bits_per_second": 10_000_000}}})
+                    json.dumps(
+                        {"end": {"sum": {"bits_per_second": 10_000_000, "lost_percent": 0}}}
+                    )
                 ),
                 _result(
                     json.dumps(
-                        {"end": {"sum_received": {"bits_per_second": 10_000_000}}}
+                        {"end": {"sum": {"bits_per_second": 10_000_000, "lost_percent": 0}}}
                     )
                 ),
             ]

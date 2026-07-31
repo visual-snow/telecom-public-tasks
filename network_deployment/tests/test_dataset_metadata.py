@@ -19,6 +19,14 @@ def test_default_dataset_declares_expected_qos_metadata() -> None:
         assert f"5QI {expected_qos['five_qi']}" in expected_qos["rationale"]
 
 
+def test_samples_carry_service_traffic_profile() -> None:
+    for sample in load_dataset():
+        traffic = sample.metadata["traffic"]
+        for direction in ("uplink", "downlink"):
+            assert traffic[direction]["rate_mbps"] > 0, sample.id
+            assert traffic[direction]["packet_bytes"] > 0, sample.id
+
+
 def test_visible_inputs_hide_exact_targets_and_qos_labels() -> None:
     samples = list(load_dataset())
     forbidden_fragments = {

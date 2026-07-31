@@ -1,4 +1,4 @@
-"""Grade the submitted files with one live ping and two iperf3 probes."""
+"""Grade the submitted files with one live ping and two service-rate iperf3 UDP probes."""
 
 from __future__ import annotations
 
@@ -24,15 +24,15 @@ def _parse_ping(output: str) -> float:
     return float(match.group(1))
 
 
-def _parse_iperf(output: str, key: str) -> float:
-    return float(json.loads(output)["end"][key]["bits_per_second"]) / 1_000_000
+def _parse_iperf(output: str) -> float:
+    summary = json.loads(output)["end"]["sum"]
+    goodput = summary["bits_per_second"] * (1 - summary["lost_percent"] / 100)
+    return float(goodput) / 1_000_000
 
 
-def _parameter_score(name: str, value: float, low: float, high: float) -> float:
+def _parameter_score(value: float, low: float, high: float) -> float:
     if value < 0:
         return 0.0
-    if name == "latency_ms" and value < low:
-        return 1.0
     if low <= value <= high:
         return 1.0
     if value > high:
@@ -46,7 +46,7 @@ def compute_kpi_fit(
 ) -> tuple[float, dict[str, float]]:
     """Apply EVi per dimension with worst-dimension dominance."""
     scores = {
-        key: _parameter_score(key, value, bounds[key]["min"], bounds[key]["max"])
+        key: _parameter_score(value, bounds[key]["min"], bounds[key]["max"])
         for key, value in zip(BOUND_KEYS, values)
     }
     return 0.75 * min(scores.values()) + 0.25 * sum(scores.values()) / 3, scores
@@ -73,6 +73,7 @@ def end_to_end_scorer():
     """Score the network state produced by the agent."""
 
     async def score(state: TaskState, _target: Target) -> Score:
+        traffic = (state.metadata or {})["traffic"]
         try:
             ready = await sandbox("workspace").exec(
                 ["test", "-f", "/config/READY"], timeout=5
@@ -109,14 +110,18 @@ def end_to_end_scorer():
             uplink = await probe.exec(
                 [
                     "iperf3", "-c", "iperf3-server", "-t", "10", "--json",
-                    "--bind-dev", "uesimtun0",
+                    "--bind-dev", "uesimtun0", "-u",
+                    "-b", f"{traffic['uplink']['rate_mbps']}M",
+                    "-l", str(traffic["uplink"]["packet_bytes"]),
                 ],
                 timeout=40,
             )
             downlink = await probe.exec(
                 [
                     "iperf3", "-c", "iperf3-server", "-t", "10", "--json",
-                    "--bind-dev", "uesimtun0", "--reverse",
+                    "--bind-dev", "uesimtun0", "--reverse", "-u",
+                    "-b", f"{traffic['downlink']['rate_mbps']}M",
+                    "-l", str(traffic["downlink"]["packet_bytes"]),
                 ],
                 timeout=40,
             )
@@ -133,8 +138,8 @@ def end_to_end_scorer():
 
             values = (
                 _parse_ping(ping.stdout),
-                _parse_iperf(uplink.stdout, "sum_sent"),
-                _parse_iperf(downlink.stdout, "sum_received"),
+                _parse_iperf(uplink.stdout),
+                _parse_iperf(downlink.stdout),
             )
         except (KeyError, OSError, RuntimeError, TimeoutError, TypeError, ValueError) as exc:
             return _zero("[Network not functional]", str(exc), state)
