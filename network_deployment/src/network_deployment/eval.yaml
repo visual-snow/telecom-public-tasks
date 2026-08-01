@@ -6,7 +6,7 @@ description: >
 
 capability: architectural_orchestration
 scoring_method: evi_live_kpi
-sandbox: open5gs
+sandbox: docker
 
 difficulty_levels:
   easy: Direct 5QI mapping, single service type
