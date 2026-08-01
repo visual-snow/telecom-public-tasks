@@ -7,7 +7,10 @@ __pycache__/
 .mypy_cache/
 .env
 .DS_Store
-logs/
-
-# Eval logs
-optimal_sla/logs/
+# Eval logs: ignore scratch runs, keep the published matrix and reference runs
+**/logs/*
+!**/logs/matrix-udp-react/
+!**/logs/matrix-udp-deepagent/
+!**/logs/matrix-react/
+!**/logs/matrix-deepagent/
+!**/logs/reference/
