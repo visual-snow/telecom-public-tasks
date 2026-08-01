@@ -38,9 +38,6 @@ Models: `qwen/qwen3.7-flash`, `google/gemini-3-flash-preview`,
 | claude-sonnet-5 | Anthropic | 0.116 | 0.057 | 31.6m | 38.4 | 146.8 | 0/8 |
 | deepseek-v4-flash | DeepSeek | 0.065 | 0.037 | 36.4m | 81.9 | 141.5 | 0/8 |
 
-Per-sample scores and phase timing for all 64 episodes:
-`per_sample_timing.txt` in this directory.
-
 **Notes:**
 
 - The family differentiates models under the default agent: the react spread
