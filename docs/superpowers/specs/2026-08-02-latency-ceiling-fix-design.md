@@ -61,6 +61,15 @@ proves the agent inferred the QoS class a real operator would.
    standardized table, not invention.
 4. **Explainability threshold.** The whole mechanism must fit in a paragraph a
    human can verify against the cited spec.
+5. **Scoring reads the deployed environment, never the trajectory.** The
+   scorer measures the network the agent produced (live ping and iperf3
+   through the UE tunnel) and nothing else: no transcript parsing, no grading
+   of config text against an expected answer. The delay mechanism respects
+   the same rule — the per-5QI treatment is the environment reacting to its
+   own deployed state (the subscriber record, the established session, the
+   config volume the services boot from), the way a real network's behaviour
+   follows from its configuration, while every point the agent earns still
+   comes from a measurement landing in band.
 
 ## The dataset already encodes the delay rule (research finding, load-bearing)
 
