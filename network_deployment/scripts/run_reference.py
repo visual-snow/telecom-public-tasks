@@ -30,7 +30,6 @@ VALUES = {
     "REPLACE_AMBR_UL_UNIT": "2",
     "REPLACE_AMBR_DL_VALUE": "100",
     "REPLACE_AMBR_DL_UNIT": "2",
-    "REPLACE_5QI": "9",
     "REPLACE_ARP": "1",
 }
 
@@ -38,9 +37,13 @@ VALUES = {
 @solver
 def reference_submission():
     async def solve(state: TaskState, _generate: Generate) -> TaskState:
+        values = {
+            **VALUES,
+            "REPLACE_5QI": str(state.metadata["expected_qos"]["five_qi"]),
+        }
         script = f"""\
 from pathlib import Path
-values = {VALUES!r}
+values = {values!r}
 target = Path("/config")
 for source in Path("/templates").iterdir():
     text = source.read_text()
@@ -58,13 +61,22 @@ assert not any("REPLACE_" in path.read_text() for path in target.iterdir())
     return solve
 
 
+@solver
+def null_submission():
+    async def solve(state: TaskState, _generate: Generate) -> TaskState:
+        return state
+
+    return solve
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample-id")
+    parser.add_argument("--null", action="store_true")
     args = parser.parse_args()
 
     task = network_deployment()
-    task.solver = reference_submission()
+    task.solver = null_submission() if args.null else reference_submission()
     logs = inspect_eval(
         task,
         model="mockllm/model",
@@ -80,7 +92,9 @@ def main() -> int:
     value = score.value
     value = value.get("dt_ev_score") if isinstance(value, dict) else value
     print(f"sample: {sample.id}\nscore: {value}\ndetail: {score.explanation}")
-    return 0 if value else 1
+    if args.null:
+        return 0 if value == 0.0 else 1
+    return 0 if value is not None and value >= 0.95 else 1
 
 
 if __name__ == "__main__":
