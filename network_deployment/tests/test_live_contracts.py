@@ -113,6 +113,6 @@ def test_adjacent_bands_separate_beyond_the_noise_floor(rtt_by_5qi) -> None:
 
 def test_wrong_5qi_lands_out_of_band_in_the_right_direction(rtt_by_5qi) -> None:
     urllc_on_mmtc = statistics.mean(rtt_by_5qi[80])
-    assert urllc_on_mmtc < 0.26 * PDB_MS[9] * (1 - 0.346)
+    assert urllc_on_mmtc < DELAY_MULT * PDB_MS[9] * (1 - 0.346)
     mmtc_on_urllc = statistics.mean(rtt_by_5qi[9])
-    assert mmtc_on_urllc > 0.26 * PDB_MS[80] * (1 + 0.346)
+    assert mmtc_on_urllc > DELAY_MULT * PDB_MS[80] * (1 + 0.346)
