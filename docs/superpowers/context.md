@@ -42,6 +42,7 @@ flowchart LR
 | 1 / Task 4 corpus check | done | AN/CN-PDB split retrieved (TS 23.501 §5.7.3.4: CN PDB defined, "5G-AN PDB = PDB − CN PDB") but no numeric split in the corpus text, so no citation adopted; declared-constant wording kept | 744a8d9 |
 | 1 | closed | dataset suite green | 744a8d9 |
 | 2 | closed | static suite green, compose config ok | ced6eff |
+| 3 / Task 12 stale-ceiling sweep | done | plan grep (`latency-floor\|0.33\|0.326\|ceiling` over README.md, network_deployment/README.md, findings/) hit list: `network_deployment/findings/matrix-v3.0.0.md:27` ("config scores 0.326.", closing the lines 24–27 bullet "the latency dimension caps booted samples near 0.25–0.34 by construction; a perfect config cannot score 1.0 on this substrate. The reference golden config scores 0.326.") — describes the v3 cap as current substrate behavior. No hits in either README. Prose untouched; awaiting user before/after sign-off for the findings update | this commit |
 
 ## Mental model after last simplify pass
 
