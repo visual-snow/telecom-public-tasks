@@ -28,6 +28,8 @@ include = ["network_deployment*"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = ["live: boots the compose stack; run with -m live, sequential, minutes per test"]
+addopts = "-m 'not live'"
 
 [tool.ruff]
 target-version = "py314"
