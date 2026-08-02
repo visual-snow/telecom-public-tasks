@@ -44,9 +44,26 @@ flowchart LR
 
 ## Mental model after last simplify pass
 
-(one mermaid diagram + the side-effect list the simplifier verified)
+Phase 2 simplify (Task 8): **no findings** — single-pass review (Agent tool
+unavailable, so no 4-agent fan-out); verdict: simplest approach, candidates
+rejected were foreground wait (serializes UPF boot behind subscriber load),
+bash integer math for the delay (bash has no floats; awk is one call),
+PDB-table dedup across bash/Python (needs a generator; live contracts catch
+drift), and inlining the single-use `SCRIPTS` test constant (plan-specified
+verbatim, zero cost).
 
 ```mermaid
-flowchart LR
-    N[no simplify pass has run yet]
+flowchart TD
+    subgraph phase2 [Phase-2 side-effects]
+        RW[agent_config volume ro -> rw for subscriber] --> F[/config/deployed_5qi written after mongosh load/]
+        F --> BG[background subshell in entrypoint-upf.sh polls for the file]
+        BG --> Q[netem qdisc on ogstun in UPF netns\ndelay = max0 of 0.26 x PDB - 0.9 ms, limit 20000]
+    end
 ```
+
+| Side-effect | Complexity it costs |
+| --- | --- |
+| rw volume on subscriber | subscriber can now write /config; one line of write surface, no other service loosened |
+| /config/deployed_5qi file | one extra mongosh --eval at load; reads deployed Mongo state, never the transcript |
+| background poll subshell | one detached loop per UPF boot; sleeps 1 s until the file is non-empty, exits after one qdisc call |
+| qdisc in UPF netns | one netem on ogstun egress (downlink leg = full RTT delay); unknown 5QI applies none, RTT stays sub-floor |
