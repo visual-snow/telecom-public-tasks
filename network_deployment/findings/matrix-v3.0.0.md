@@ -9,6 +9,10 @@ one sandbox at a time. Logs: `logs/matrix-udp-react/` (six models) and
   run under deepagent at all: OpenAI rejects the scaffold's tool schema
   (`invalid_function_parameters: Missing 'explanation'` on a deepagent
   planning tool) before any sample starts, so its react score stands alone.
+- OpenRouter routes each call to an unnamed upstream provider, and
+  provider-side quantisation or routing changes can move scores between runs,
+  so the full model slugs are recorded while the upstream endpoints behind
+  them are not.
 - Boot competence separates the models: every booted sample lands its offered
   goodput in band, so the spread comes from how many networks boot at all.
   A model's score is roughly `(boots / 8) × ~0.25`.
@@ -28,9 +32,9 @@ one sandbox at a time. Logs: `logs/matrix-udp-react/` (six models) and
   boot count on a different sample mix).
 - The 2026-08-01 deepagent arm survived three environment failures worth
   recording: two runs died to OpenRouter credit exhaustion mid-kimi (partials
-  quarantined, no samples recorded), and the Docker daemon (OrbStack) crashed
+  excluded, no samples recorded), and the Docker daemon (OrbStack) crashed
   between kimi and luna, wasting nothing but requiring a daemon restart.
 - Parallel sandboxes both starve the compose boots and inflate measured
-  latency, so scores from parallel runs are invalid; contaminated logs are
-  quarantined under `logs/matrix-udp-*-parallel-contaminated/`.
+  latency, so scores from parallel runs are invalid, and the contaminated runs
+  were excluded from the matrix.
 - deepseek-v4-flash was interrupted mid-run and dropped from the roster.

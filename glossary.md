@@ -20,7 +20,13 @@ solved to its full contract. Both families in this suite score continuously by
 EVi, which gives full credit when a value lands inside the ground-truth range
 and decays outside it, so a near miss is separated from a wild one.
 
-A score of `NaN` means the run did not measure anything, because the host
-environment was invalid rather than because the agent failed. Nan-aware
-aggregation skips those samples.
+When the host environment fails rather than the agent, the run records no
+samples and is excluded rather than scored, so a recorded zero always names an
+agent failure.
+
+## Status
+
+A family listed at `working_implementation` or above runs end to end and
+scores real agent runs; the label promises nothing about review, so a family
+can hold it before any QA pass or human baseline exists.
 

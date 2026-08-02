@@ -60,13 +60,15 @@ uv run inspect eval src/optimal_sla/task.py@optimal_sla \
 
 Interrupted runs can leave sandbox residue. Remove it with
 `inspect sandbox cleanup docker`, and pass `--no-sandbox-cleanup` to
-`inspect eval` to keep containers for debugging.
+`inspect eval` to keep containers for debugging. A cleanup that filters
+containers by name should scope the filter to the family being run, since a
+bare `inspect` filter once removed six containers belonging to an unrelated
+project.
 
 ### Running the Tests
 
-Each family's tests run from its own directory. `uv run pytest` runs the unit
-suites; the suites that boot a stack carry the `docker` marker and are skipped by
-default.
+Each family's tests run from its own directory with `uv run pytest`, and no
+suite boots a stack, so the tests pass without a Docker daemon.
 
 # Task Family Summaries
 ## Extract SLA Ranges from a Customer Request
@@ -90,7 +92,7 @@ _For more information, see [Extract SLA Ranges from a Customer Request](./optima
 
 ## Configure a Private 5G Standalone Network
 Subdirectory: `network_deployment`
-Version: `1.0.0`
+Version: `3.0.0`
 
 The task is to configure a private 5G standalone network from scratch, seven
 components in all: NRF, AMF, SMF, UPF, gNB, UE, and a subscriber record with
@@ -103,11 +105,12 @@ infer the 3GPP service class and pick the 5QI, ARP, AMBR and GBR values that
 follow. Identifiers must stay coherent across all seven configs or the network
 will not boot, and the agent sees no measurements while it works.
 
-After it finalises, the harness compiles the configs into a clean Open5GS and
-UERANSIM sandbox, brings the network functions up in dependency order,
-establishes a PDU session, applies the sample's impairment profile, and measures
-latency and throughput against bounds drawn from 3GPP TS 23.501. About five
-minutes per sample.
+The agent works with Inspect's standard `bash()` and `python()` tools as its
+entire tool surface: it copies the minimal Open5GS/UERANSIM templates into
+`/config`, completes the eight deployment files, and creates `/config/READY`,
+at which point the compose services consume the files directly, bring the
+network up, establish a PDU session, and measure latency and goodput against
+bounds drawn from 3GPP TS 23.501. About five minutes per sample.
 
 _For more information, see [Configure a Private 5G Standalone Network](./network_deployment)._
 
