@@ -37,7 +37,16 @@ the fixed substrate before freezing the target count.
 
 Constraint carried over: SLA bounds and expected 5QIs must be derived from
 named published sources, not invented, matching the current annotations'
-`relevant_specs` style. Candidate methods, not mutually exclusive:
+`relevant_specs` style. The research workflow found the existing bands already
+follow an implicit rule — 0.26 × PDB(annotated 5QI) ± 35% for four of the five
+distinct 5QIs — so new scenarios declare that rule explicitly and derive their
+bands from it (companion spec). One inherited defect to fix before expansion:
+greenhouse-environment-monitoring is annotated 5QI 72 (PDB 300 ms) but banded
+170–350 ms, implying a budget no standardized 5QI carries; scenarios needing
+hundreds of milliseconds legitimately are NTN scenarios (Rel-17 propagation
+delay as first-class config, ~239 ms one-way transparent GEO), which both OAI
+and srsRAN/OCUDU support if that scenario family is wanted. Candidate methods,
+not mutually exclusive:
 
 - **Catalog-derived.** Mine the vertical KPI tables the standards sweep
   surfaced (TS 22.104 cyber-physical, TS 22.186 V2X, TS 22.179 mission

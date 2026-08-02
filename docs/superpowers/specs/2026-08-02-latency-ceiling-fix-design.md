@@ -1,9 +1,11 @@
 # network_deployment: latency-ceiling fix — design spec (pre-brainstorm draft)
 
 Status: draft for a follow-up brainstorming session. Decisions marked LOCKED were
-made in the 2026-08-02 session; forks marked OPEN are the session's agenda.
-Companion spec: `2026-08-02-dataset-expansion-design.md` (the other half of the
-MDE ≈ 0.05 goal).
+made in the 2026-08-02 session; forks marked OPEN are the session's agenda, now
+backed by the four-agent research workflow that completed the same day (telco
+standards, substrate QoS, RAN simulators, eval-scoring methodology; full
+results in the session journal, `wf_ff9e8bcb-cc3`). Companion spec:
+`2026-08-02-dataset-expansion-design.md`.
 
 ## Problem
 
@@ -14,13 +16,27 @@ SLA latency band minimum sits above that (tightest band 1.6–3.6 ms, loosest
 170–350 ms), so the latency dimension of `compute_kpi_fit` is capped at
 ~0.09–0.24 by the undershoot penalty, and with worst-dimension dominance
 (`0.75·min + 0.25·mean`) a booted sample with perfect goodput tops out at
-0.24–0.33. The reference golden config scores 0.326. Nothing in the substrate
-maps the agent's 5QI/QoS choices to actual packet treatment; the latency score
-measures Docker physics, not the agent.
+0.24–0.33. The reference golden config scores 0.326.
+
+The research sharpened the diagnosis into two facts worth stating separately:
+
+- **The agent's entire QoS surface is inert by construction.** The Open5GS
+  maintainer states the UPF does not support QoS enforcement or usage
+  reporting and has no plan to (discussion #843; reconfirmed #2388, #3241,
+  #3517): QER/URR rules arrive over N4 and are ignored. Nothing the agent
+  writes for 5QI, session-AMBR, or flow MBR touches a single packet. The
+  community's documented answer is Linux traffic control.
+- **The 0.9 ms floor is UERANSIM's published property, not our bug.** UERANSIM
+  implements L3 only ("PHY, MAC, RLC, PDCP is not implemented", its own
+  feature wiki), simulating the radio over UDP:4997; testbed literature
+  attributes ~0.5–1.3 ms to exactly this containerised datapath.
 
 Consequences (measured, v3 matrix): model separation collapses onto boot count
 (`score ≈ (boots/8) × ~0.25`), and the compressed range shrinks every effect
-size by ~3×, which costs ~9× samples of statistical power (see companion spec).
+size by ~3×, which costs ~9× samples of statistical power (companion spec).
+Under the Agentic Benchmark Checklist (arXiv 2507.02825, items II.8/II.9) a
+dimension no oracle solver can pass makes the task **invalid, not hard** — the
+strongest external statement of why this must be fixed rather than lived with.
 
 ## Goal
 
@@ -32,100 +48,146 @@ proves the agent inferred the QoS class a real operator would.
 ## Locked decisions (2026-08-02 session)
 
 1. **What latency proves: right QoS profile chosen.** Not hands-on path
-   engineering (agent tuning qdiscs), not health-check-only. The agent's job
-   and tool surface are unchanged; the substrate becomes QoS-sensitive.
+   engineering, not health-check-only. The agent's job and tool surface are
+   unchanged; the substrate becomes QoS-sensitive.
 2. **Two-sided SLA band stays.** The band's lower edge is an over-provisioning
-   penalty: deploy a 10 ms-budget 5QI for a 170–350 ms soil-sensor scenario and
-   measured latency lands under the floor and pays for it. The standards sweep
-   (below) confirms no operator SLA contains a latency floor, so the paper must
-   state the floor as our stipulated price on resource efficiency, not an SLA
-   clause.
-3. **Named open-source components only.** No hand-rolled shaping/scoring
-   scripts whose numbers cannot be validated against a published source. The
-   delay values must come from a standardized table, not invention.
+   penalty: deploy a 10 ms-budget 5QI for a 170–350 ms soil-sensor scenario
+   and measured latency lands under the floor and pays for it. The standards
+   sweep confirmed no operator SLA contains a latency floor (TS 23.501
+   §5.7.3.4 defines the PDB explicitly as "an upper bound"; GSMA NG.116 GST
+   is "maximum or worst-case"; CAMARA carries only `max*` fields), so the
+   paper states the floor as our stipulated price on resource efficiency.
+3. **Named open-source components only.** Delay values must come from a
+   standardized table, not invention.
 4. **Explainability threshold.** The whole mechanism must fit in a paragraph a
    human can verify against the cited spec.
 
-## Standards grounding (telco-corpus research, 2026-08-02)
+## The dataset already encodes the delay rule (research finding, load-bearing)
 
-- TS 23.501 §5.7.3.4: "The Packet Delay Budget (PDB) defines an upper bound
-  for the time that a packet may be delayed between the UE and the N6
-  termination point at the UPF." One-sided, explicitly.
-- Table 5.7.4-1 assigns each standardized 5QI a single PDB scalar: 100 ms
-  (5QI 1, 5), 10 ms (5QI 80), 5–10 ms (delay-critical GBR 82–85), etc. This
-  table is the published, non-synthetic mapping from the agent's configured
-  5QI to a delay value.
-- GSMA NG.116 GST latency attribute: "maximum or worst-case one-way latency".
-  CAMARA QoD: `max*` fields only. Vertical KPI tables (TS 22.104, 22.186,
-  22.179, 22.282, 22.369): "Max E2E Latency", often at a percentile. No spec
-  anywhere puts a lower bound on latency; "too fast" is never a violation.
+Reading `service_requests.json` against `annotations.json` and TS 23.501
+Table 5.7.4-1: four of the five distinct annotated 5QIs have bands equal to
+**0.26 × PDB(5QI) with a ±35% span** — 5QI 80 (PDB 10 ms) → 1.6–3.6; 5QI 84
+(30 ms) → 5.1–10.5; 5QI 3 (50 ms) → 8.5–17.5; 5QI 70 (200 ms) → 34–70. The
+delay function the substrate must apply is therefore already implicitly
+specified by the dataset: an added round-trip delay of ~0.26 × PDB of the
+configured 5QI lands every correctly-configured sample mid-band and a wrong
+5QI out of band.
+
+**Exception to resolve first:** greenhouse-environment-monitoring is annotated
+5QI 72 (PDB 300 ms) but banded 170–350 ms, implying a ~1000 ms budget no
+standardized 5QI carries. Either the annotation or the band is wrong; no
+mechanism can reach 1.0 on all eight samples until it is fixed. (An NTN
+scenario — see Approach 2's augmentation — is the one legitimate way a
+docker-compose substrate produces hundreds of milliseconds from a stated
+physical configuration.)
+
+Open parameters that survive this finding: whether 0.26 stays a stipulated
+constant or is restated as a calibration multiplier of the measured base path
+(the PDEAgent-Bench/SPECratio pattern below), and where the delay attaches
+(one leg carrying the full 0.26×PDB vs both directions at half each).
 
 ## Design
 
-### Mechanism (OPEN — the main agenda for the next session)
+### Mechanism (OPEN — the main agenda for the next session, now evidence-backed)
 
-The environment reads the 5QI the agent configured (it already consumes the
-agent's SMF/subscriber config to boot the network) and applies the
-corresponding PDB-derived delay to the user-plane path. Two candidate
-mechanisms, pending the research workflow's evidence (`wf_ff9e8bcb-cc3`,
-agents: substrate-qos, ran-simulators, eval-scoring; results to be appended):
+**Approach 1 — declared PDB-derived transport emulation (recommended).**
+`tc` prio bands + `netem` delay on the user-plane path, classifier keyed on
+the agent's configured QoS, delay = 0.26 × PDB from Table 5.7.4-1. This is
+the NIST 5gdeploy pattern verbatim (`--set-netem='n3 | gnb* | upf* | delay
+10ms'`, `--set-dscp=...` rendered into tc/u32/iptables-mangle rules), used by
+a national metrology lab across Open5GS/free5GC/OAI; Magma (LF, deployed by
+operators) ships the same shape as HTB classes keyed on QCI/AMBR, and IETF
+draft-cbs-teas-5qi-to-dscp-mapping gives the canonical 5QI→DSCP grouping the
+transport uses in production. Realism argument: TS 23.501 defines PDB as a
+UE-to-UPF budget and real transport enforces its share by mapping 5QI to
+per-hop behaviours with their own queues — the environment adds the delay
+budget the missing radio+transport legs would carry, at the values the
+standard publishes.
+- Hard constraint from upstream: attach on N3 (GTP-U, UDP 2152) or N6, never
+  on UERANSIM's radio-sim UDP:4997 link or the SCTP N2 link — netem there
+  crashes the UE at >300 ms and breaks NAS timers (UERANSIM issue #522).
+- Per-QFI tc classification does not exist for veth-carried GTP-U (tc-flower
+  `gtp_opts` needs kernel gtp netdevs), so the classifier falls back to
+  UE-subnet/DNN or DSCP set at the UPF — a stated modelling choice.
+- arm64: kernel-side, zero image changes, boot time unchanged. Smallest diff,
+  one-sentence explanation, agent contract untouched.
+- Variants surfaced by research, same family: per-slice UPF containers with
+  fixed published transport profiles selected by Open5GS's own S-NSSAI/DNN
+  UPF selection (pure upstream code path, GSMA NG.116 NEST framing); packaging
+  the impairment via a named tool (Pumba is multi-arch and one container;
+  tcconfig is pip-installable) if raw tc lines feel like custom scripting.
 
-**Option A — kernel netem keyed on the configured 5QI.**
-`tc netem` (iproute2, in-kernel) applies a fixed delay derived from the
-TS 23.501 PDB of the session's 5QI, attached on the user-plane path (candidate
-attachment points: UPF `ogstun`, gNB/UE veth; exact point must be verified
-against UERANSIM's userspace GTP path so the delay is actually traversed by
-probe traffic). No new images; `NET_ADMIN` is already granted to upf/gnb/ue.
-Delay values are table lookups from a published standard; the only authored
-artifact is the lookup itself.
-- For: smallest diff, arm64-safe, boot time unchanged, explainable in one
-  sentence ("the network delays packets by the delay budget of the QoS class
-  you configured").
-- Against: the delay is stipulated, not emergent; determinism is excellent but
-  the radio is not being modeled.
+**Approach 2 — real RAN in the loop: OAI gNB + nrUE over RFsimulator.**
+Empirically validated on this exact host during research (OrbStack, native
+arm64, `oaisoftwarealliance/oai-gnb:2026.w31` + `oai-nr-ue:2026.w31`): boots
+end to end, tunnel RTT means 2.1–18.6 ms across bring-ups — inside the
+2–100 ms bands where UERANSIM's 0.9 ms cannot reach — at ~3.5 extra cores and
+~1.3 GB. The decisive negative result: **latency did not respond to gNB
+config knobs beyond noise** (TDD period doubling moved ~0.2 ms against ±2 ms
+run-to-run drift; RFsim is not real-time bound, so per-slot wall-clock tracks
+host CPU), and a wrong `min_rxtxtime` crashes the UE rather than degrading
+it. So a real PHY/MAC buys an honest in-band *base* latency but not a 5QI
+*gradient*, and run-to-run drift eats into the determinism gate. The only
+stack exposing per-5QI scheduler behaviour (`qos.yml`: `pdb_enabled`,
+`gbr_enabled`, priority weights) is srsRAN/OCUDU — which publishes no arm64
+images (source build; project archived 2026-06 and continued as OCUDU under
+LF), and its srsUE is maintenance-mode. NTN mode (both stacks, Rel-17) is a
+legitimate augmentation: propagation delay as first-class config (~239 ms
+one-way transparent GEO), the one non-netem route to a 170–350 ms band.
 
-**Option B — RAN simulator with emergent latency.**
-Replace UERANSIM with srsRAN (gNB + srsUE over ZeroMQ virtual RF) or OAI
-RF-simulator so latency emerges from radio-frame processing and responds to
-numerology/scheduler configuration.
-- For: latency is physically emergent, not stipulated; richer config surface.
-- Against: component swap changes the agent's config surface and the eval's
-  identity; arm64/Apple-Silicon feasibility and CPU cost unproven here; boot
-  time likely worse; harder to explain and to hold deterministic.
+**Approach 3 — latency under load (bufferbloat as the mechanism).**
+An HTB shaper sized from the agent's session-AMBR plus a concurrent
+ping+iperf3 probe: an under-provisioned AMBR queues and drives loaded RTT up
+by tens–hundreds of ms, a right-sized AMBR with sane AQM keeps it flat. No
+lookup table at all; latency-under-load is the metric operators and
+regulators actually use (RRUL exists because idle ping is a known-useless
+proxy). Costs a scorer change (concurrent probes, loaded-RTT statistic) and
+measures AMBR sizing rather than 5QI choice, so it complements rather than
+replaces Approach 1. The eUPF swap (eBPF UPF, aarch64-listed, XDP generic
+mode) belongs to the same family on the goodput axis: it enforces the QER the
+agent's config already generates via the real 3GPP N4 path, turning the
+goodput dimensions from free into earned — the single most faithful change
+available, flagged for the session as a candidate second phase.
 
-**Decision criteria (agreed):** linux/arm64 images exist and boot on OrbStack;
+**Ruled out on research evidence:** Containernet/ComNetsEmu (replaces
+docker-compose, breaking the Inspect sandbox contract; x86-bound tooling);
+ns-3 5G-LENA / Simu5G bump-in-the-wire (full environment rewrite for the best
+gradient story — prohibitive); OAI nFAPI L2 sim (out-of-tree proxy, no
+published deployment or arm64 path); importing Magma's QoS manager wholesale
+(coupled to its gateway stack); gtp5g kernel module (out of reach on
+OrbStack); raw min-max normalization over observed model scores (retroactive
+score changes, hides the cap — from the scoring sweep).
+
+**Decision criteria (agreed, unchanged):** linux/arm64 works on OrbStack;
 boot time no worse than current; measured RTT tracks the agent's 5QI choice
-monotonically; the mechanism is explainable in a paragraph; determinism
-sufficient for a per-sample tolerance.
+monotonically; explainable in a paragraph; deterministic within the band
+tolerance. Against these, Approach 1 is the only one that passes all five
+today; Approach 2 currently fails the gradient and determinism criteria on
+empirical evidence; Approach 3 passes but answers a different question.
 
-### Bands and delay must be co-derived (LOCKED principle, OPEN parameters)
-
-The current per-sample bands were authored when nothing shaped traffic, and
-they do not contain the PDB of the sample's expected 5QI. Concrete mismatch:
-`hospital-surgery-robot` expects 5QI 80 (PDB 10 ms) but its band is
-1.6–3.6 ms, so under PDB-derived delay the *correct* choice would fail. Fix:
-re-derive every sample's latency band from the expected 5QI's PDB plus the
-measured base RTT, using one stated rule for all samples. Open parameters for
-the session:
-
-- PDB is one-way UE↔N6; ping measures RTT. Rule needed: apply the delay
-  per-direction and derive the band from ~2×PDB + base, or halve on the way
-  in. One rule, stated once, applied uniformly.
-- Real conformant networks deliver *below* PDB, not at it. Emulating delay
-  = PDB models a worst-case-conformant network; emulating a stated fraction
-  of PDB is arguably more real but adds a parameter to justify. Either way it
-  is a stipulation and the paper says so.
-- Band width around the derived center (tolerance for scheduler jitter and
-  the undershoot/overshoot penalties' steepness) — pick so that adjacent
-  5QI PDB values (e.g. 10 ms vs 100 ms) land unambiguously in/out of band.
-
-### Scoring
+### Scoring (updated with the methodology sweep)
 
 `compute_kpi_fit` (EVi per dimension, `0.75·min + 0.25·mean`) is unchanged.
-No renormalization, no ceiling constant: after the fix the golden config's
-score defines the check (~1.0), not a divisor. The v3 scores are not
-comparable with v4 scores and the findings/README must say so, as they already
-do for the v1.x→v3 probe change.
+No renormalization constant: after the fix, full credit is attainable in the
+environment itself, which the scoring research identifies as the honest end
+state (reference-normalization à la RE-Bench and calibration thresholds à la
+PDEAgent-Bench/KernelBench/SPECratio are the published alternatives if the
+substrate ever caps a dimension again; dimension-tuple reporting à la
+NetAgentBench is the fallback if a dimension must be demoted to diagnostic).
+Two practices adopted from the sweep regardless of mechanism:
+
+- **Oracle and null anchors every release** (ABC items II.9/III.13, and
+  Anthropic's eval-engineering guidance): the golden config must score ≥0.95
+  and a do-nothing run 0.0, both re-measured on the same host whenever
+  images, host, or topology change — the golden score is re-measured, never
+  quoted.
+- **Noise-floor gate before trusting the dimension** (the SWE-Perf
+  std/signal pathology): measure repeated-run RTT noise on fixed configs and
+  require adjacent 5QI bands to be separated by more than it, otherwise the
+  dimension measures host load, not the agent.
+
+The v3 scores are not comparable with v4 and the findings/README say so, as
+they already do for the v1.x→v3 probe change.
 
 ### Side effects worth measuring (not designing for yet)
 
@@ -140,31 +202,41 @@ companion spec's runtime budget, measured after the mechanism lands.
 1. Boot health: all services healthy with an unmodified golden config.
 2. Determinism gate: repeated ping runs on a fixed config vary within the
    band-width tolerance.
-3. 5QI sweep: configuring 5QI 80 vs 5QI 9 (10 ms vs 100 ms PDB) moves
+3. Noise-floor gate: adjacent 5QI band separation exceeds measured
+   repeated-run RTT noise (std/signal reported).
+4. 5QI sweep: configuring 5QI 80 vs 5QI 9 (10 ms vs 100 ms PDB) moves
    measured RTT monotonically and lands each in its derived band.
-4. Golden config per sample scores ≥ 0.95 end to end.
-5. Wrong-5QI config (URLLC 5QI on an mMTC sample) lands below the band floor;
+5. Oracle anchor: golden config per sample scores ≥ 0.95 end to end.
+   Null anchor: do-nothing run scores 0.0.
+6. Wrong-5QI config (URLLC 5QI on an mMTC sample) lands below the band floor;
    missing QoS config lands above the max. Both directions penalized.
 
 ## Fidelity boundaries (flagged for sign-off, per recreating-eval-environments)
 
 - Delay = f(PDB) is a stipulated worst-case-conformant network, not a radio
-  model (if Option A wins).
+  model (Approach 1). The netem man page's own `slot` parameter is documented
+  as "a crude approximation of bursty MACs such as DOCSIS, WiFi, and LTE" —
+  the upstream warrant for netem as a radio stand-in, cited, not oversold.
+- Classifier granularity: per-QFI matching is not available on this substrate;
+  UE-subnet/DNN or DSCP-based classification is the stated modelling choice.
 - Fixed delay without stochastic jitter trades radio realism for the
   determinism gate.
 - The band floor prices over-provisioning; no SLA document backs it and the
   paper states this.
+- Open5GS's QoS-inertness is upstream fact, not our simplification; the
+  environment adds the treatment the standard specifies but Open5GS omits.
 
 ## Out of scope
 
-Dataset growth, epochs, paired reporting (companion spec). TCP/UDP probe
-changes. Goodput dimension. Scaffold work.
+Dataset growth, epochs, paired reporting (companion spec). Goodput-dimension
+enforcement (eUPF) beyond flagging it as a candidate second phase. Scaffold
+work.
 
 ## Success criteria
 
 - Golden config scores ≥ 0.95 on every sample; ceiling line disappears from
-  the README plot.
+  the README plot; do-nothing run scores 0.0.
 - A wrong-but-bootable 5QI choice scores measurably worse than the right one
-  on the latency dimension alone.
-- All five TDD contracts green on arm64/OrbStack, sequential sandboxes.
+  on the latency dimension alone, by more than the measured noise floor.
+- All TDD contracts green on arm64/OrbStack, sequential sandboxes.
 - One-paragraph mechanism description survives a cold read by a colleague.
