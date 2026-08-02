@@ -1,6 +1,6 @@
 # network_deployment v4 — execution context
 
-Updated: Phase 3 simplify (Task 13)
+Updated: Phase 3 (6a012df)
 Spec: docs/superpowers/specs/2026-08-02-latency-ceiling-fix-design.md
 Plan: docs/superpowers/plans/2026-08-02-latency-ceiling-fix.md
 
@@ -44,6 +44,7 @@ flowchart LR
 | 2 | closed | static suite green, compose config ok | ced6eff |
 | 3 / Task 13 simplify | closed | ruff exit 0; static suite 21 passed / 5 deselected; one finding applied (DELAY_MULT substitution in wrong-5QI test) | this commit |
 | 3 / Task 12 stale-ceiling sweep | done | plan grep (`latency-floor\|0.33\|0.326\|ceiling` over README.md, network_deployment/README.md, findings/) hit list: `network_deployment/findings/matrix-v3.0.0.md:27` ("config scores 0.326.", closing the lines 24–27 bullet "the latency dimension caps booted samples near 0.25–0.34 by construction; a perfect config cannot score 1.0 on this substrate. The reference golden config scores 0.326.") — describes the v3 cap as current substrate behavior. No hits in either README. Prose untouched; awaiting user before/after sign-off for the findings update | this commit |
+| 3 | closed | live 5/5, oracle 8/8 >= 0.9999, null 0.0 | 6a012df |
 
 ## Mental model after last simplify pass
 
