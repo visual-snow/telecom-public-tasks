@@ -1,6 +1,6 @@
 # network_deployment v4 — execution context
 
-Updated: Phase 1 (744a8d9)
+Updated: Phase 2 (ced6eff)
 Spec: docs/superpowers/specs/2026-08-02-latency-ceiling-fix-design.md
 Plan: docs/superpowers/plans/2026-08-02-latency-ceiling-fix.md
 
@@ -41,6 +41,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1 / Task 4 corpus check | done | AN/CN-PDB split retrieved (TS 23.501 §5.7.3.4: CN PDB defined, "5G-AN PDB = PDB − CN PDB") but no numeric split in the corpus text, so no citation adopted; declared-constant wording kept | 744a8d9 |
 | 1 | closed | dataset suite green | 744a8d9 |
+| 2 | closed | static suite green, compose config ok | ced6eff |
 
 ## Mental model after last simplify pass
 
