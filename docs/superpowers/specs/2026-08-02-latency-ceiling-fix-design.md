@@ -71,16 +71,31 @@ proves the agent inferred the QoS class a real operator would.
    follows from its configuration, while every point the agent earns still
    comes from a measurement landing in band.
 
-## The dataset already encodes the delay rule (research finding, load-bearing)
+## The dataset already encodes the delay rule (verified 2026-08-02, constants uncited)
 
-Reading `service_requests.json` against `annotations.json` and TS 23.501
-Table 5.7.4-1: four of the five distinct annotated 5QIs have bands equal to
-**0.26 × PDB(5QI) with a ±35% span** — 5QI 80 (PDB 10 ms) → 1.6–3.6; 5QI 84
-(30 ms) → 5.1–10.5; 5QI 3 (50 ms) → 8.5–17.5; 5QI 70 (200 ms) → 34–70. The
-delay function the substrate must apply is therefore already implicitly
-specified by the dataset: an added round-trip delay of ~0.26 × PDB of the
-configured 5QI lands every correctly-configured sample mid-band and a wrong
-5QI out of band.
+Recomputed directly from `service_requests.json`, `annotations.json`, and
+TS 23.501 Table 5.7.4-1: seven of eight samples have band center exactly
+**0.260 × PDB(annotated 5QI)** with a **±34.6% half-span** (±38.5% on the two
+tightest bands, one-decimal rounding) — 5QI 80 (PDB 10 ms) → 1.6–3.6; 5QI 84
+(30 ms) → 5.1–10.5; 5QI 3 (50 ms) → 8.5–17.5; 5QI 70 (200 ms) → 34–70. A fit
+this exact is a deliberate authoring rule, so a delay of ~0.26 × PDB of the
+deployed 5QI lands every correctly-configured sample mid-band and a wrong 5QI
+out of band.
+
+**Status of the constants, stated plainly:** the PDB values are the only
+cited quantities (TS 23.501). The 0.26 multiplier and the ±34.6% span appear
+in no standard and are documented nowhere in the repo; they are the dataset
+authors' unrecorded choices, recovered by measurement. v4 treats them as
+**named, frozen calibration constants of the harness** (the
+PDEAgent-Bench/SPECratio pattern from the scoring sweep): declared in the
+operator README, published with the sensitivity of scores to their value, and
+validated functionally — monotonic 5QI→RTT ordering, adjacent-band separation
+greater than the measured noise floor, oracle and null anchors — rather than
+by a citation the numbers do not have. In the paper's register they are a
+stipulated operator reference point rather than a measurement. Open check for
+planning, adopt-only-if-genuine: TS 23.501's notes split the PDB into AN and
+CN components; if the corpus supports a split near this ratio the multiplier
+inherits a partial anchor, and if not it stays a declared constant.
 
 **Exception to resolve first:** greenhouse-environment-monitoring is annotated
 5QI 72 (PDB 300 ms) but banded 170–350 ms, implying a ~1000 ms budget no
