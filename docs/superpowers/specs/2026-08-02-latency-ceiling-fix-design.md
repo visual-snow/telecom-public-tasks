@@ -1,10 +1,11 @@
 # network_deployment: latency-ceiling fix — design spec (pre-brainstorm draft)
 
-Status: draft for a follow-up brainstorming session. Decisions marked LOCKED were
-made in the 2026-08-02 session; forks marked OPEN are the session's agenda, now
-backed by the four-agent research workflow that completed the same day (telco
-standards, substrate QoS, RAN simulators, eval-scoring methodology; full
-results in the session journal, `wf_ff9e8bcb-cc3`). Companion spec:
+Status: design approved section by section in the 2026-08-02 session
+(mechanism, delay rule, greenhouse repair, scoring contracts, fidelity
+boundaries all LOCKED). Evidence base: the four-agent research workflow
+`wf_ff9e8bcb-cc3` (telco standards, substrate QoS, RAN simulators,
+eval-scoring methodology). Remaining OPEN items are planning-level
+parameters, not design forks. Companion spec:
 `2026-08-02-dataset-expansion-design.md`.
 
 ## Problem
@@ -70,6 +71,16 @@ proves the agent inferred the QoS class a real operator would.
    config volume the services boot from), the way a real network's behaviour
    follows from its configuration, while every point the agent earns still
    comes from a measurement landing in band.
+6. **Mechanism: Approach 1.** PDB-derived netem on N3/N6, the NIST 5gdeploy
+   pattern, selected over the real-RAN and latency-under-load alternatives on
+   the decision criteria below.
+7. **Delay rule: 0.26 × PDB ± 34.6% as named, frozen calibration constants.**
+   Adopted as the dataset's own recovered authoring rule; validated by the
+   functional gates, not by citation; stated in the paper as a stipulated
+   operator reference point.
+8. **Greenhouse repair: re-band to [51, 105] ms, keep 5QI 72.** All eight
+   samples fall under one uniform derivation; the high-latency band returns
+   later as an NTN scenario family (companion spec).
 
 ## The dataset already encodes the delay rule (verified 2026-08-02, constants uncited)
 
@@ -97,24 +108,25 @@ planning, adopt-only-if-genuine: TS 23.501's notes split the PDB into AN and
 CN components; if the corpus supports a split near this ratio the multiplier
 inherits a partial anchor, and if not it stays a declared constant.
 
-**Exception to resolve first:** greenhouse-environment-monitoring is annotated
-5QI 72 (PDB 300 ms) but banded 170–350 ms, implying a ~1000 ms budget no
-standardized 5QI carries. Either the annotation or the band is wrong; no
-mechanism can reach 1.0 on all eight samples until it is fixed. (An NTN
-scenario — see Approach 2's augmentation — is the one legitimate way a
-docker-compose substrate produces hundreds of milliseconds from a stated
-physical configuration.)
+**Exception, resolved (LOCKED):** greenhouse-environment-monitoring is
+annotated 5QI 72 (PDB 300 ms) but banded 170–350 ms, implying a ~1000 ms
+budget no standardized 5QI carries — under the adopted rule the correct
+answer would fail, the ABC invalid-not-hard condition. Decision: keep 5QI 72
+and re-band to **[51, 105] ms** (0.26 × 300 ± 34.6%). A genuinely
+high-latency sample returns later as an NTN scenario family in the companion
+spec, where the delay comes from stated orbital geometry rather than a
+stretched 5QI.
 
-Open parameters that survive this finding: whether 0.26 stays a stipulated
-constant or is restated as a calibration multiplier of the measured base path
-(the PDEAgent-Bench/SPECratio pattern below), and where the delay attaches
-(one leg carrying the full 0.26×PDB vs both directions at half each).
+Remaining for planning (parameters, not forks): where the delay attaches
+(one leg carrying the full 0.26 × PDB vs both directions at half each), the
+classifier key's concrete form, and the AN/CN-PDB corpus check that could
+lend the multiplier a partial anchor.
 
 ## Design
 
-### Mechanism (OPEN — the main agenda for the next session, now evidence-backed)
+### Mechanism (LOCKED 2026-08-02: Approach 1 adopted)
 
-**Approach 1 — declared PDB-derived transport emulation (recommended).**
+**Approach 1 — declared PDB-derived transport emulation (ADOPTED).**
 `tc` prio bands + `netem` delay on the user-plane path, classifier keyed on
 the agent's configured QoS, delay = 0.26 × PDB from Table 5.7.4-1. This is
 the NIST 5gdeploy pattern verbatim (`--set-netem='n3 | gnb* | upf* | delay
@@ -235,7 +247,7 @@ companion spec's runtime budget, measured after the mechanism lands.
 6. Wrong-5QI config (URLLC 5QI on an mMTC sample) lands below the band floor;
    missing QoS config lands above the max. Both directions penalized.
 
-## Fidelity boundaries (flagged for sign-off, per recreating-eval-environments)
+## Fidelity boundaries (signed off 2026-08-02)
 
 - Delay = f(PDB) is a stipulated worst-case-conformant network, not a radio
   model (Approach 1). The netem man page's own `slot` parameter is documented
