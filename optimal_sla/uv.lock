@@ -1430,7 +1430,7 @@ wheels = [
 
 [[package]]
 name = "optimal-sla"
-version = "1.0.0"
+version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "inspect-ai" },

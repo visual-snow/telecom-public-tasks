@@ -34,12 +34,29 @@ own.
 
 ## Running Tasks with Inspect
 
-These are agentic tasks that drive real telecom software, so you need a running
-Docker daemon. Sandboxes are built or pulled on first run.
+These are agentic tasks where each task family contains an environment that
+aims to be a reconstruction of the real-world infrastructure running behind
+its use case, so they heavily use Docker: everything the agent touches runs
+inside containers. Two tools need to be installed before anything else:
 
-Each family is a standalone uv project. Install its dependencies, then run it
-with `inspect eval` (by default all samples in the family will run; you can
-select one with `--sample-id`):
+1. **Docker.** Inspect's
+   [sandboxing docs](https://inspect.aisi.org.uk/sandboxing.html) call for
+   Docker Engine 24.0.7 or newer with `docker compose`. On a Mac the easiest
+   way to get this is [OrbStack](https://orbstack.dev); otherwise use
+   [Docker Desktop](https://docs.docker.com/desktop/) or any Docker
+   Compose-based engine you prefer. Start it and leave it running: when
+   `docker ps` answers in a terminal without an error, you are ready.
+2. **uv.** Each family is a standalone [uv](https://docs.astral.sh/uv/)
+   project, and uv takes care of Python and every dependency for you:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+Then pick a family, install its dependencies with `uv sync`, and run it with
+`inspect eval`. Sandbox images are built or pulled automatically on the first
+run, so the first eval takes a few extra minutes. By default all samples in
+the family will run; you can select one with `--sample-id`:
 
 ```bash
 cd network_deployment
@@ -63,13 +80,6 @@ uv run inspect eval src/optimal_sla/task.py@optimal_sla \
   -T use_rag=true
 ```
 
-Interrupted runs can leave sandbox residue. Remove it with
-`inspect sandbox cleanup docker`, and pass `--no-sandbox-cleanup` to
-`inspect eval` to keep containers for debugging. A cleanup that filters
-containers by name should scope the filter to the family being run, since a
-bare `inspect` filter once removed six containers belonging to an unrelated
-project.
-
 ### Running the Tests
 
 Each family's tests run from its own directory with `uv run pytest`, and no
@@ -78,20 +88,14 @@ suite boots a stack, so the tests pass without a Docker daemon.
 # Task Family Summaries
 ## Extract SLA Ranges from a Customer Request
 Subdirectory: `optimal_sla`
-Version: `1.0.0`
+Version: `0.0.0`
 
-The model is given a multi-paragraph natural-language description of a 5G
-deployment written by a customer, and has to submit the three quantitative SLA
-parameters that drive slice provisioning: end-to-end latency, per-device uplink
-bit rate, and per-device downlink bit rate. Each is submitted as a `[min, max]`
-range and scored by EVi against ground truth on both endpoints.
-
-The customer text names a use case rather than a number, so the model has to
-recognise the 3GPP service class behind the description and recall the QoS
-profile that class implies. Hedging is not rewarded: a wide range that contains
-the ground truth still loses credit at both endpoints.
-
-24 samples.
+The model is given a natural-language description of a 5G deployment request
+written by a customer, and the agent submits acceptable `[min, max]` ranges
+for end-to-end latency, per-device uplink and per-device downlink via a
+`submit_params` tool. Each bound is scored by how far it sits from its
+ground-truth counterpart: a bound that matches earns full credit, credit
+decays with distance, and the task score averages the six bound scores.
 
 _For more information, see [Extract SLA Ranges from a Customer Request](./optimal_sla)._
 
@@ -99,59 +103,20 @@ _For more information, see [Extract SLA Ranges from a Customer Request](./optima
 Subdirectory: `network_deployment`
 Version: `3.0.0`
 
-The task is to configure a private 5G standalone network from scratch, seven
-components in all: NRF, AMF, SMF, UPF, gNB, UE, and a subscriber record with
-its QoS profile. Each variant gives the agent a different operator work order
-in plain language, and the network has to deliver the QoS the described
-service needs.
+This task measures the agent's capability to configure a private 5G network,
+which means putting the knowledge from 3GPP TS 23.501 into practice. Each
+variant gives the agent a different operator use case in plain language, such
+as a hospital that needs guaranteed low latency for its surgery robot.
 
-The work order names a use case rather than a QoS class, so the agent has to
-infer the 3GPP service class and pick the 5QI, ARP, AMBR and GBR values that
-follow. Identifiers must stay coherent across all seven configs or the network
-will not boot, and the agent sees no measurements while it works.
-
-The agent works with Inspect's standard `bash()` and `python()` tools as its
-entire tool surface: it copies the minimal Open5GS/UERANSIM templates into
-`/config`, completes the eight deployment files, and creates `/config/READY`,
-at which point the compose services consume the files directly, bring the
-network up, establish a PDU session, and measure latency and goodput against
-bounds drawn from 3GPP TS 23.501. About five minutes per sample.
+The agent is deployed in an environment consisting of Open5GS, which simulates
+the core network, and UERANSIM, which simulates the radio access network, and
+needs to configure each component until it is confident the configuration is
+correct. Once the agent has made its submission, we stress-test the network
+with simulated traffic that resembles the use case: latency is measured with
+`ping` and uplink and downlink with `iperf3` UDP probes run at the service's
+rate, all against bounds drawn from 3GPP TS 23.501.
 
 _For more information, see [Configure a Private 5G Standalone Network](./network_deployment)._
-
-## All Tasks
-
-With a status of `working_implementation` or above. (See the
-[glossary](./glossary.md) for term definitions.)
-
-```
-network_deployment/air-quality-sensor-network
-network_deployment/drone-fire-surveillance
-network_deployment/energy-distributed-generation-monitoring
-network_deployment/greenhouse-environment-monitoring
-network_deployment/hospital-surgery-robot
-network_deployment/remote-sanitation-truck-fleet
-network_deployment/stadium-interactive-audience-app
-network_deployment/underwater-rov-fleet
-optimal_sla/dataset_full
-```
-
-## Held Back
-
-Two families were collected here and then withdrawn while they are finished in
-their own repositories. They return when they are ready.
-
-| Family | Repository |
-|---|---|
-| An autonomous inline DDoS defense graded against a fixed unattended campaign | [visual-snow/ddos-attack-eval](https://github.com/visual-snow/ddos-attack-eval) |
-| An unauthorized OSPF change that partitioned an area | [visual-snow/the-ghost-change](https://github.com/visual-snow/the-ghost-change) |
-
-## Acknowledgements
-
-`optimal_sla` derives from the Orange 5G deployment-request corpus, reached
-through `gsma-labs/neteng-bench`. `network_deployment` derives from 3GPP TS
-23.501 §5.7 QoS semantics and the 5QI table. Both families were built as their
-own projects before being collected here.
 
 ## License
 
