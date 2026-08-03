@@ -30,9 +30,10 @@ services:
         until test -f /config/READY; do sleep 1; done
         until mongosh --host mongo --quiet --eval "db.adminCommand('ping').ok"; do sleep 1; done
         mongosh --host mongo open5gs --file /config/subscriber.js
+        mongosh --host mongo open5gs --quiet --eval "db.subscribers.findOne().slice[0].session[0].qos.index" > /config/deployed_5qi
         sleep infinity
     volumes:
-      - agent_config:/config:ro
+      - agent_config:/config
     networks: [open5gs]
     depends_on:
       mongo:

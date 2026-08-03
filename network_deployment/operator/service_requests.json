@@ -181,8 +181,8 @@
       "work_order": "Configure a private 5G service for greenhouse environmental monitoring.\n\nService behavior:\n- One hundred wireless sensors periodically report temperature, humidity, light, and soil-moisture data.\n- Traffic is very low-rate telemetry, with alerts needed for sudden environmental changes.\n- The deployment covers a 0.1 km2 greenhouse venue.\n\nPrepare the Open5GS/UERANSIM configuration for this deployment.",
       "sla_bounds": {
         "latency_ms": {
-          "min": 170.0,
-          "max": 350.0
+          "min": 51.0,
+          "max": 105.0
         },
         "uplink_mbps": {
           "min": 0.01,

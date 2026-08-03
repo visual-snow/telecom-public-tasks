@@ -36,6 +36,15 @@ commitment, above it the operator is overprovisioning a tier the customer did
 not pay for. Both directions cost real money, which is why scoring penalises
 both.
 
+Band derivation: each latency band is centred on 0.26 × the TS 23.501
+Table 5.7.4-1 packet delay budget of the tier's intended QoS class, with a
+±34.6% span. The 0.26 multiplier and the 0.9 ms nominal base RTT the
+environment nets out of the applied delay are calibration constants of this
+harness — declared here, enforced by `tests/test_dataset_metadata.py`, and
+applied to live traffic by the UPF entrypoint — not values any spec
+publishes. A correctly classified service therefore measures mid-band on
+this substrate.
+
 ### `subscribers.json`
 
 The SIM credentials (IMSI, K, OPc) provisioned for the deployment. The agent

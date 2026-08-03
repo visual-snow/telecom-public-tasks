@@ -2,18 +2,23 @@
 
 # NOC-Bench Task Suite (Public)
 
-This repo contains:
-1. Source code for a set of 2 task families covering telecom network operations.
-2. Two further families held back while they are finished in their own
-   repositories.
+NOC-Bench is a maturity assessment framework for autonomous capabilities in
+telecommunications, built as the quantitative counterpart to TM Forum's
+autonomous network levels, on which operators today place themselves through a
+qualitative self-assessment that records how an operator rates its own network
+rather than what an agent can do in it. Each task is a long-horizon evaluation
+that simulates a use case running in an operator's network, inside an
+environment built to reproduce the infrastructure behind it.
 
-We intend for these tasks to serve as evaluation material aimed at measuring
-whether AI agents can do the work of a telecom network operations engineer:
-reading what an operator or customer asked for in ordinary language and turning
-it into a network configuration that meets it.
+This repository is the public task suite: source code for two task families
+covering telecom network operations, and links to two further families that are
+being finished in their own repositories before they return here. We plan to
+keep building task families alongside the operators whose use cases they
+simulate, and we will continue to open-source the public set while a private
+set stays held back against data contamination.
 
-Please note that these tasks are work-in-progress products. They may contain bugs
-or issues. We appreciate any feedback, suggestions, or bug reports.
+The tasks are work in progress, so they may contain bugs, and we appreciate
+feedback, suggestions, and bug reports.
 
 ## Inspect AI
 
