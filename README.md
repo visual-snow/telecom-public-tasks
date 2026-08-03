@@ -88,15 +88,14 @@ suite boots a stack, so the tests pass without a Docker daemon.
 # Task Family Summaries
 ## Extract SLA Ranges from a Customer Request
 Subdirectory: `optimal_sla`
-Version: `1.0.0`
+Version: `0.0.0`
 
 The model is given a natural-language description of a 5G deployment request
-written by a customer, and the agent needs to create an SLA requirement
-business document. The submission is reviewed on three main parameters:
-latency, uplink and downlink. Each is submitted as a `[min, max]` range, and
-each bound is scored by how far it sits from its ground-truth counterpart: a
-bound that matches earns full credit, credit decays with distance, and the
-task score averages the six bound scores.
+written by a customer, and the agent submits acceptable `[min, max]` ranges
+for end-to-end latency, per-device uplink and per-device downlink via a
+`submit_params` tool. Each bound is scored by how far it sits from its
+ground-truth counterpart: a bound that matches earns full credit, credit
+decays with distance, and the task score averages the six bound scores.
 
 _For more information, see [Extract SLA Ranges from a Customer Request](./optimal_sla)._
 

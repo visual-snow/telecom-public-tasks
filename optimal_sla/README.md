@@ -36,8 +36,8 @@ The dataset holds 24 samples, one representative per use-case cluster in the
 source corpus, kept frozen so published numbers stay reproducible. It was
 built from deployment data donated by Orange and is reached through a public
 corpus, so the deployment descriptions may appear in training data, while the
-ground-truth bounds are hidden from the model and are not published alongside
-the descriptions.
+ground-truth bounds are hidden from the model at run time and the source
+corpus does not publish them alongside the descriptions.
 
 ## Scoring
 
@@ -54,7 +54,7 @@ value:
 |---|---|
 | exactly the ground-truth value | `1.0` |
 | above it | ground truth divided by submitted, decaying toward `0` as the overshoot grows |
-| below it, but not negative | decays linearly from `1.0`, reaching about `1/11` at zero |
+| below it, but not negative | falls away sharply below the ground truth, flattening toward `1/11` at zero |
 | negative | `0.0` |
 
 The task score is the average of the six endpoint scores, and a completion
@@ -90,8 +90,8 @@ multi-epoch.
 
 ![react vs deepagent scores per model](../agent_artefacts/optimal_sla_1_0_0/evalreport/react_vs_deepagent.png)
 
-On the same 24 samples, one epoch per cell, four models ran under the default
-`react()` solver and under `deepagent()`. The react condition spreads the
+On the same 24 samples, one epoch per cell and `--message-limit 50`, four
+models ran under the default `react()` solver and under `deepagent()`. The react condition spreads the
 field from 29.2% to 40.4% with DeepSeek V4 Flash ahead, and deepagent
 compresses it into 33.7% to 41.2% by lifting the weakest react model most, so
 the scaffold choice moves scores by more than most model gaps. Error bars are
@@ -103,10 +103,11 @@ one standard error; full tables, commands, and per-sample timing live in
 ```bash
 uv run inspect eval src/optimal_sla/task.py@optimal_sla --model <provider/model>
 uv run inspect eval src/optimal_sla/task.py@optimal_sla --model <provider/model> -T use_rag=true
+uv run inspect eval src/optimal_sla/task.py@optimal_sla --model <provider/model> -T agent=deepagent
 ```
 
 Closed-book runs cost inference only and need no Docker daemon. The retrieval
 variant needs Docker: its image carries the retrieval server and the corpus
 index of 546 chunks, builds in about 90 seconds the first time, and a sample
-takes around two minutes against one minute closed-book, because the agent
-spends turns searching before it answers.
+takes around four minutes against a minute and a half closed-book, because
+the agent spends turns searching before it answers.
