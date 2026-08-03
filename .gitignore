@@ -19,4 +19,6 @@ __pycache__/
 !**/logs/matrix-v4-e3-deepagent/
 !**/logs/matrix-react/
 !**/logs/matrix-deepagent/
+!**/logs/matrix-react-rag/
+!**/logs/matrix-deepagent-rag/
 !**/logs/reference/
