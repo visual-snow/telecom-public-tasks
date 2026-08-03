@@ -34,12 +34,29 @@ own.
 
 ## Running Tasks with Inspect
 
-These are agentic tasks that drive real telecom software, so you need a running
-Docker daemon. Sandboxes are built or pulled on first run.
+These are agentic tasks where each task family contains an environment that
+aims to be a reconstruction of the real-world infrastructure running behind
+its use case, so they heavily use Docker: everything the agent touches runs
+inside containers. Two tools need to be installed before anything else:
 
-Each family is a standalone uv project. Install its dependencies, then run it
-with `inspect eval` (by default all samples in the family will run; you can
-select one with `--sample-id`):
+1. **Docker.** Inspect's
+   [sandboxing docs](https://inspect.aisi.org.uk/sandboxing.html) call for
+   Docker Engine 24.0.7 or newer with `docker compose`. On a Mac the easiest
+   way to get this is [OrbStack](https://orbstack.dev); otherwise use
+   [Docker Desktop](https://docs.docker.com/desktop/) or any Docker
+   Compose-based engine you prefer. Start it and leave it running: when
+   `docker ps` answers in a terminal without an error, you are ready.
+2. **uv.** Each family is a standalone [uv](https://docs.astral.sh/uv/)
+   project, and uv takes care of Python and every dependency for you:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+Then pick a family, install its dependencies with `uv sync`, and run it with
+`inspect eval`. Sandbox images are built or pulled automatically on the first
+run, so the first eval takes a few extra minutes. By default all samples in
+the family will run; you can select one with `--sample-id`:
 
 ```bash
 cd network_deployment
@@ -63,13 +80,6 @@ uv run inspect eval src/optimal_sla/task.py@optimal_sla \
   -T use_rag=true
 ```
 
-Interrupted runs can leave sandbox residue. Remove it with
-`inspect sandbox cleanup docker`, and pass `--no-sandbox-cleanup` to
-`inspect eval` to keep containers for debugging. A cleanup that filters
-containers by name should scope the filter to the family being run, since a
-bare `inspect` filter once removed six containers belonging to an unrelated
-project.
-
 ### Running the Tests
 
 Each family's tests run from its own directory with `uv run pytest`, and no
@@ -80,18 +90,13 @@ suite boots a stack, so the tests pass without a Docker daemon.
 Subdirectory: `optimal_sla`
 Version: `1.0.0`
 
-The model is given a multi-paragraph natural-language description of a 5G
-deployment written by a customer, and has to submit the three quantitative SLA
-parameters that drive slice provisioning: end-to-end latency, per-device uplink
-bit rate, and per-device downlink bit rate. Each is submitted as a `[min, max]`
-range and scored by EVi against ground truth on both endpoints.
-
-The customer text names a use case rather than a number, so the model has to
-recognise the 3GPP service class behind the description and recall the QoS
-profile that class implies. Hedging is not rewarded: a wide range that contains
-the ground truth still loses credit at both endpoints.
-
-24 samples.
+The model is given a natural-language description of a 5G deployment request
+written by a customer, and the agent needs to create an SLA requirement
+business document. The submission is reviewed on three main parameters:
+latency, uplink and downlink. Each is submitted as a `[min, max]` range, and
+each bound is scored by how far it sits from its ground-truth counterpart: a
+bound that matches earns full credit, credit decays with distance, and the
+task score averages the six bound scores.
 
 _For more information, see [Extract SLA Ranges from a Customer Request](./optimal_sla)._
 
