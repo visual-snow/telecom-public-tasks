@@ -119,13 +119,6 @@ rate, all against bounds drawn from 3GPP TS 23.501.
 
 _For more information, see [Configure a Private 5G Standalone Network](./network_deployment)._
 
-## Acknowledgements
-
-`optimal_sla` derives from the Orange 5G deployment-request corpus, reached
-through `gsma-labs/neteng-bench`. `network_deployment` derives from 3GPP TS
-23.501 §5.7 QoS semantics and the 5QI table. Both families were built as their
-own projects before being collected here.
-
 ## License
 
 This repo is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
