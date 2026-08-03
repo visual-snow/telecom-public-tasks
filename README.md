@@ -104,52 +104,20 @@ _For more information, see [Extract SLA Ranges from a Customer Request](./optima
 Subdirectory: `network_deployment`
 Version: `3.0.0`
 
-The task is to configure a private 5G standalone network from scratch, seven
-components in all: NRF, AMF, SMF, UPF, gNB, UE, and a subscriber record with
-its QoS profile. Each variant gives the agent a different operator work order
-in plain language, and the network has to deliver the QoS the described
-service needs.
+This task measures the agent's capability to configure a private 5G network,
+which means putting the knowledge from 3GPP TS 23.501 into practice. Each
+variant gives the agent a different operator use case in plain language, such
+as a hospital that needs guaranteed low latency for its surgery robot.
 
-The work order names a use case rather than a QoS class, so the agent has to
-infer the 3GPP service class and pick the 5QI, ARP, AMBR and GBR values that
-follow. Identifiers must stay coherent across all seven configs or the network
-will not boot, and the agent sees no measurements while it works.
-
-The agent works with Inspect's standard `bash()` and `python()` tools as its
-entire tool surface: it copies the minimal Open5GS/UERANSIM templates into
-`/config`, completes the eight deployment files, and creates `/config/READY`,
-at which point the compose services consume the files directly, bring the
-network up, establish a PDU session, and measure latency and goodput against
-bounds drawn from 3GPP TS 23.501. About five minutes per sample.
+The agent is deployed in an environment consisting of Open5GS, which simulates
+the core network, and UERANSIM, which simulates the radio access network, and
+needs to configure each component until it is confident the configuration is
+correct. Once the agent has made its submission, we stress-test the network
+with simulated traffic that resembles the use case: latency is measured with
+`ping` and uplink and downlink with `iperf3` UDP probes run at the service's
+rate, all against bounds drawn from 3GPP TS 23.501.
 
 _For more information, see [Configure a Private 5G Standalone Network](./network_deployment)._
-
-## All Tasks
-
-With a status of `working_implementation` or above. (See the
-[glossary](./glossary.md) for term definitions.)
-
-```
-network_deployment/air-quality-sensor-network
-network_deployment/drone-fire-surveillance
-network_deployment/energy-distributed-generation-monitoring
-network_deployment/greenhouse-environment-monitoring
-network_deployment/hospital-surgery-robot
-network_deployment/remote-sanitation-truck-fleet
-network_deployment/stadium-interactive-audience-app
-network_deployment/underwater-rov-fleet
-optimal_sla/dataset_full
-```
-
-## Held Back
-
-Two families were collected here and then withdrawn while they are finished in
-their own repositories. They return when they are ready.
-
-| Family | Repository |
-|---|---|
-| An autonomous inline DDoS defense graded against a fixed unattended campaign | [visual-snow/ddos-attack-eval](https://github.com/visual-snow/ddos-attack-eval) |
-| An unauthorized OSPF change that partitioned an area | [visual-snow/the-ghost-change](https://github.com/visual-snow/the-ghost-change) |
 
 ## Acknowledgements
 
