@@ -11,6 +11,14 @@ __pycache__/
 **/logs/*
 !**/logs/matrix-udp-react/
 !**/logs/matrix-udp-deepagent/
+!**/logs/matrix-v4-react/
+!**/logs/matrix-v4-deepagent/
+!**/logs/matrix-v4-e2-react/
+!**/logs/matrix-v4-e2-deepagent/
+!**/logs/matrix-v4-e3-react/
+!**/logs/matrix-v4-e3-deepagent/
 !**/logs/matrix-react/
 !**/logs/matrix-deepagent/
+!**/logs/matrix-react-rag/
+!**/logs/matrix-deepagent-rag/
 !**/logs/reference/
