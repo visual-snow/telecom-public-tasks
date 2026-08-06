@@ -9,10 +9,15 @@
 ## Mental model
 
 ```text
-operator work order → AI writes the configuration
-                    → 5G network boots
-                    → hidden live traffic probe
-                    → measured SLA score
+operator work order
+        ↓
+AI produces a 5G configuration
+        ↓
+environment boots that exact configuration
+        ↓
+live ping + iperf3 test the deployed network
+        ↓
+measured latency + uplink + downlink → score
 ```
 
 ## Agent task

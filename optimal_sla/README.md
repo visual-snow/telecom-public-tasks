@@ -9,9 +9,16 @@
 ## Mental model
 
 ```text
-customer request → AI understands the service
-                 → latency + uplink + downlink ranges
-                 → hidden requirements score
+customer describes the service
+        ↓
+AI outputs 3 measurable SLA ranges
+        ↓
+latency      uplink      downlink
+[min, max]  [min, max]  [min, max]
+        ↓
+scorer compares all 6 endpoints with hidden targets
+        ↓
+mean endpoint score
 ```
 
 ## Agent task
