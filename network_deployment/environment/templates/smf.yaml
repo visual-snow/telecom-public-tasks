@@ -30,3 +30,5 @@ smf:
     - {addr: REPLACE_UE_GATEWAY_CIDR, dnn: REPLACE_DNN}
   dns: [8.8.8.8, 8.8.4.4]
   mtu: 1400
+  metrics:
+    - {addr: 0.0.0.0, port: 9090}

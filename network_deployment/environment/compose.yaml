@@ -166,9 +166,119 @@ services:
     cap_add: [NET_RAW]
     depends_on: [ue]
 
+  # ---------------------------------------------------------------- human seat
+  # A browser seat over the same containers, so a person works the deployment
+  # like an engineer with a customer request: the work order as a chat, a
+  # commissioning board read straight off the core's own metrics endpoints,
+  # and the Open5GS WebUI. Everything below is gated behind the `human`
+  # profile and stays down for model arms (COMPOSE_PROFILES=human to bring it
+  # up); a model run boots the identical services above, untouched.
+  webui:
+    profiles: ["human"]
+    image: openverso/open5gs-webui:2.6.4
+    environment:
+      DB_URI: mongodb://mongo/open5gs
+    networks: [open5gs]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # The 2.6.4 WebUI does not self-create its admin account (later versions
+  # do); seed_account.js carries the pbkdf2 pair its passport version checks.
+  seat-account:
+    profiles: ["human"]
+    image: mongo:6.0
+    restart: "no"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        until mongosh --host mongo --quiet --eval "db.adminCommand('ping').ok"; do sleep 1; done
+        mongosh --host mongo open5gs --quiet --file /seed/seed_account.js
+    networks: [open5gs]
+    volumes:
+      - ./gui/seed_account.js:/seed/seed_account.js:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  seat-seeder:
+    profiles: ["human"]
+    image: python:3.12-alpine
+    restart: "no"
+    command: python /seed/seed_order.py
+    environment:
+      # Inspect injects the sample's metadata; domains are unique per request.
+      SAMPLE_DOMAIN: ${SAMPLE_METADATA_DOMAIN:-}
+    networks: [open5gs]
+    volumes:
+      - ./gui/seed_order.py:/seed/seed_order.py:ro
+      - ../operator/service_requests.json:/operator/service_requests.json:ro
+      - seat:/seat
+
+  # The person's work surface: a twin of the workspace (same image recipe,
+  # same /templates and /config mounts) with a web terminal, plus a browser
+  # file editor over the same /config volume. Nothing here touches the
+  # workspace service the agent uses; the shared volume is the contract.
+  seat-term:
+    profiles: ["human"]
+    build:
+      context: .
+      dockerfile: gui/Dockerfile.term
+    init: true
+    networks: [open5gs]
+    volumes:
+      - ./templates:/templates:ro
+      - agent_config:/config
+
+  # Rides the UE's network namespace (like the hidden probe) to run the same
+  # round-trip the scorer measures, published to the board. 5 pings / 10 s:
+  # negligible next to the scorer's iperf3, but a human run's latency numbers
+  # include it, worth remembering when comparing against model arms.
+  seat-verify:
+    profiles: ["human"]
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    entrypoint: ["/bin/bash", "/seat-scripts/verify.sh"]
+    network_mode: "service:ue"
+    cap_add: [NET_RAW]
+    volumes:
+      - ./gui/verify.sh:/seat-scripts/verify.sh:ro
+      - seat:/var/seat
+    depends_on: [ue]
+
+  seat-editor:
+    profiles: ["human"]
+    image: filebrowser/filebrowser:v2
+    user: "0:0"
+    command: ["--noauth", "--root", "/srv", "--address", "0.0.0.0", "--port", "8080", "--database", "/tmp/filebrowser.db"]
+    networks: [open5gs]
+    volumes:
+      - agent_config:/srv
+
+  seat-proxy:
+    profiles: ["human"]
+    image: nginx:alpine
+    init: true
+    networks: [open5gs]
+    ports:
+      - "127.0.0.1:9180:9180" # seat console: customer chat + commissioning board
+      - "127.0.0.1:9181:9181" # open5gs webui, frame headers stripped, auto sign-in
+      - "127.0.0.1:9182:9182" # file editor over /config
+      - "127.0.0.1:9183:9183" # web terminal on the deployment workspace
+    volumes:
+      - ./gui/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./gui/console.html:/usr/share/nginx/html/index.html:ro
+      - seat:/var/seat:ro
+    depends_on:
+      seat-seeder:
+        condition: service_completed_successfully
+
 networks:
   open5gs:
 
 volumes:
   mongo_data:
   agent_config:
+  # Human-seat handoff (work order json); never mounted on eval services.
+  seat:

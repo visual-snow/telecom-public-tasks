@@ -19,3 +19,6 @@ pcf:
   sbi:
     - addr: pcf
       port: 7777
+  metrics:
+    - addr: 0.0.0.0
+      port: 9090
