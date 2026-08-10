@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-recovery"
+version = "1.0.0"
+description = "incident_recovery: diagnose and safely resolve a live transport outage under a change-approval gate"
+requires-python = ">=3.14"
+license = "MIT"
+dependencies = [
+    "inspect-ai>=0.3.246",
+    # Not imported by this package, and not removable for that reason: it is the
+    # runtime dependency of Inspect's openai and openrouter providers, and
+    # inspect-ai neither requires it nor publishes an extra that pulls it in.
+    # Without it every `--model openrouter/...` run dies before the first
+    # generation with "OpenRouter API requires optional dependencies".
+    "openai>=2.52.1",
+]
+
+[project.entry-points.inspect_ai]
+incident_recovery = "incident_recovery"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pyyaml",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["incident_recovery*"]
+
+[tool.setuptools.package-data]
+"incident_recovery" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# No `live` marker, unlike the sibling families: the docker contract suite is
+# gated on LEAN_NOC_ROLE instead, which skips rather than errors when the
+# variable is unset and additionally namespaces the compose project so two
+# stacks cannot collide. `uv run pytest` passes with no docker daemon either way.
+markers = [
+    "slow: slow tests; enable with --runslow or RUN_SLOW_TESTS=1",
+    "slow_determinism: double cold-boot gate; run alone with -m slow_determinism --runslow",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+# E501 is left to `ruff format`; it cannot wrap the long string literals in
+# reference.py and the seat tests without changing the data they assert on.
+select = ["E4", "E7", "E9", "F", "I"]

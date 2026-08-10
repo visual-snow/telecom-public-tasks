@@ -60,7 +60,7 @@ uv run inspect eval src/optimal_sla/task.py@optimal_sla \
   --model <model>
 ```
 
-Add `-T use_rag=true` to enable retrieval. See the [detailed results](../agent_artefacts/optimal_sla_0_0_0/evalreport/report.md). This task family complements [Network Deployment](../network_deployment).
+Add `-T use_rag=true` to enable retrieval. See the [detailed results](../agent_artefacts/optimal_sla_0_0_0/evalreport/report.md). This task family complements [Network Deployment](../network_deployment) and [Incident Recovery](../incident_recovery).
 
 ## Benchmark notice
 

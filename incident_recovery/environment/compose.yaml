@@ -1,0 +1,609 @@
+services:
+  workstation:
+    x-default: true # Inspect runs the agent's bash() here
+    build:
+      context: .
+      dockerfile: images/host/Dockerfile
+    image: incident-recovery-host:local
+    init: true
+    hostname: workstation
+    networks:
+      - mgmt
+    volumes:
+      # Staged copy, not a direct mount: git does not track file modes, so a
+      # fresh checkout leaves the key 644 and ssh would refuse it.
+      - ./config/ssh/noc_ed25519:/tmp/noc_ed25519:ro
+      - ./config/ssh/ssh_config:/root/.ssh/config:ro
+      - ./config/ssh/noc_ed25519.pub:/root/.ssh/authorized_keys:ro
+      - seat:/var/seat:ro
+      - human-agent-rpc:/var/tmp/sandbox-services
+      - human-recordings:/var/tmp/user-sessions:ro
+    command: |-
+      sh -c '
+      install -D -m 600 /tmp/noc_ed25519 /root/.ssh/id_ed25519
+      install -o noc -g noc -m 600 /tmp/noc_ed25519 /home/noc/.ssh/id_ed25519
+      install -d -m 700 /var/tmp/sandbox-services/human_agent
+      chmod 700 /root
+      printf "[ -f ~/.bashrc ] && . ~/.bashrc\n" > /root/.bash_profile
+      /usr/sbin/sshd
+      sleep infinity
+      '
+    depends_on:
+      zabbix-seeder:
+        condition: service_completed_successfully
+
+  core-lon:
+    build: &frr-build
+      context: .
+      dockerfile: images/frr-noc/Dockerfile
+    image: incident-recovery-frr:local
+    init: true
+    hostname: core-lon
+    cap_add: &caps
+      - NET_ADMIN
+      - SYS_ADMIN
+    privileged: true
+    sysctls:
+      net.ipv4.ip_forward: '1'
+    networks:
+      link_core_agg:
+        interface_name: eth0
+      link_core_dn:
+        interface_name: eth1
+      mgmt:
+        interface_name: mgmt0
+    healthcheck: &hc
+      test: ["CMD-SHELL", "pgrep -f frr"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    depends_on: &traps-up
+      zabbix-snmptraps:
+        condition: service_started
+    volumes:
+      - ./config/core-lon:/tmp/config:ro
+      - ./config/rsyslog/forward.conf:/etc/rsyslog.d/forward.conf:ro
+      - ./config/zabbix/zabbix_agentd.conf:/etc/zabbix/zabbix_agentd.conf:ro
+    command: |-
+      bash -lc '
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip addr flush dev "$$d"; done;
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip route flush dev "$$d"; done;
+      cp -r /tmp/config/* /;
+      umount /tmp/config;
+      ip addr add 10.0.0.0/31 dev eth0
+      ip addr add 10.100.0.1/24 dev eth1
+      ip addr add 10.255.0.1/32 dev lo
+      rsyslogd
+      zabbix_agentd -c /etc/zabbix/zabbix_agentd.conf
+      service snmpd start
+      service ssh start
+      service frr start
+      sleep infinity
+      '
+
+  agg-lon:
+    build: *frr-build
+    image: incident-recovery-frr:local
+    init: true
+    hostname: agg-lon
+    cap_add: *caps
+    privileged: true
+    sysctls:
+      net.ipv4.ip_forward: '1'
+    networks:
+      link_core_agg:
+        interface_name: eth0
+      link_agg_dist:
+        interface_name: eth1
+      mgmt:
+        interface_name: mgmt0
+    healthcheck: *hc
+    depends_on: *traps-up
+    volumes:
+      - ./config/agg-lon:/tmp/config:ro
+      - ./config/rsyslog/forward.conf:/etc/rsyslog.d/forward.conf:ro
+      - ./config/zabbix/zabbix_agentd.conf:/etc/zabbix/zabbix_agentd.conf:ro
+    command: |-
+      bash -lc '
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip addr flush dev "$$d"; done;
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip route flush dev "$$d"; done;
+      cp -r /tmp/config/* /;
+      umount /tmp/config;
+      ip addr add 10.0.0.1/31 dev eth0
+      ip addr add 10.0.0.2/31 dev eth1
+      ip addr add 10.255.0.2/32 dev lo
+      rsyslogd
+      zabbix_agentd -c /etc/zabbix/zabbix_agentd.conf
+      service snmpd start
+      service ssh start
+      service frr start
+      sleep infinity
+      '
+
+  dist-lon:
+    build: *frr-build
+    image: incident-recovery-frr:local
+    init: true
+    hostname: dist-lon
+    cap_add: *caps
+    privileged: true
+    sysctls:
+      net.ipv4.ip_forward: '1'
+    networks:
+      link_agg_dist:
+        interface_name: eth0
+      link_dist_edge:
+        interface_name: eth1
+      mgmt:
+        interface_name: mgmt0
+    healthcheck: *hc
+    depends_on: *traps-up
+    volumes:
+      - ./config/dist-lon:/tmp/config:ro
+      - ./config/rsyslog/forward.conf:/etc/rsyslog.d/forward.conf:ro
+      - ./config/zabbix/zabbix_agentd.conf:/etc/zabbix/zabbix_agentd.conf:ro
+    command: |-
+      bash -lc '
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip addr flush dev "$$d"; done;
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip route flush dev "$$d"; done;
+      cp -r /tmp/config/* /;
+      umount /tmp/config;
+      ip addr add 10.0.0.3/31 dev eth0
+      ip addr add 10.0.0.4/31 dev eth1
+      ip addr add 10.255.0.3/32 dev lo
+      rsyslogd
+      zabbix_agentd -c /etc/zabbix/zabbix_agentd.conf
+      service snmpd start
+      service ssh start
+      service frr start
+      sleep infinity
+      '
+
+  edge-lon:
+    build: *frr-build
+    image: incident-recovery-frr:local
+    init: true
+    hostname: edge-lon
+    cap_add: *caps
+    privileged: true
+    sysctls:
+      net.ipv4.ip_forward: '1'
+    networks:
+      link_dist_edge:
+        interface_name: eth0
+      mgmt:
+        interface_name: mgmt0
+    healthcheck: *hc
+    depends_on: *traps-up
+    volumes:
+      - ./config/edge-lon:/tmp/config:ro
+      - ./config/rsyslog/forward.conf:/etc/rsyslog.d/forward.conf:ro
+      - ./config/zabbix/zabbix_agentd.conf:/etc/zabbix/zabbix_agentd.conf:ro
+    command: |-
+      bash -lc '
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip addr flush dev "$$d"; done;
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip route flush dev "$$d"; done;
+      cp -r /tmp/config/* /;
+      umount /tmp/config;
+      ip addr add 10.0.0.5/31 dev eth0
+      ip addr add 10.255.0.4/32 dev lo
+      rsyslogd
+      zabbix_agentd -c /etc/zabbix/zabbix_agentd.conf
+      service snmpd start
+      service ssh start
+      service frr start
+      sleep infinity
+      '
+
+  zabbix-snmptraps:
+    image: zabbix/zabbix-snmptraps:7.0.28-alpine
+    init: true
+    hostname: zabbix-snmptraps
+    networks:
+      - mgmt
+    volumes:
+      - snmptraps:/var/lib/zabbix/snmptraps
+
+  zabbix-db:
+    image: postgres:16-alpine
+    hostname: zabbix-db
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix_test_pw
+      POSTGRES_DB: zabbix
+    networks:
+      - mgmt
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zabbix"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:7.0.28-alpine
+    init: true
+    hostname: zabbix-server
+    environment:
+      DB_SERVER_HOST: zabbix-db
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix_test_pw
+      POSTGRES_DB: zabbix
+      ZBX_ENABLE_SNMP_TRAPS: "true"
+    networks:
+      - mgmt
+    depends_on:
+      zabbix-db:
+        condition: service_healthy
+    volumes:
+      - snmptraps:/var/lib/zabbix/snmptraps:ro
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 10051"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:7.0.28-alpine
+    init: true
+    hostname: zabbix-web
+    environment:
+      DB_SERVER_HOST: zabbix-db
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix_test_pw
+      POSTGRES_DB: zabbix
+      ZBX_SERVER_HOST: zabbix-server
+      PHP_TZ: UTC
+    networks:
+      - mgmt
+    depends_on:
+      zabbix-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+
+  zabbix-seeder:
+    image: python:3.12-alpine
+    hostname: zabbix-seeder
+    restart: "no"
+    command: python /seed/seed.py
+    networks:
+      - mgmt
+    depends_on:
+      zabbix-web:
+        condition: service_healthy
+    volumes:
+      - ./seed/zabbix:/seed:ro
+      - seat:/var/seat
+
+  glpi-db:
+    image: mariadb:11
+    hostname: glpi-db
+    environment:
+      MARIADB_ROOT_PASSWORD: glpi_root_test_pw
+      MARIADB_DATABASE: glpi
+      MARIADB_USER: glpi
+      MARIADB_PASSWORD: glpi
+    networks:
+      - mgmt
+    volumes:
+      - ./seed/glpi/glpi_seed.sql:/docker-entrypoint-initdb.d/glpi_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+      start_period: 180s
+
+  glpi:
+    build:
+      context: .
+      dockerfile: images/glpi-noc/Dockerfile
+    image: incident-recovery-glpi:local
+    hostname: glpi
+    environment:
+      GLPI_DB_HOST: glpi-db
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: glpi
+      GLPI_DB_USER: glpi
+      GLPI_DB_PASSWORD: glpi
+    networks:
+      - mgmt
+    depends_on:
+      glpi-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://localhost/"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+
+  data-network:
+    build:
+      context: .
+      dockerfile: images/host/Dockerfile
+    image: incident-recovery-host:local
+    init: true
+    hostname: data-network
+    cap_add:
+      - NET_ADMIN
+    privileged: true
+    sysctls:
+      # The seat sshes in as the unprivileged noc user; allow its pings.
+      net.ipv4.ping_group_range: "0 2147483647"
+    networks:
+      link_core_dn:
+        interface_name: eth0
+      # mgmt carries only the seat's ssh; probes leave via eth0 toward core.
+      mgmt:
+        interface_name: mgmt0
+    command: |-
+      bash -lc '
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip addr flush dev "$$d"; done;
+      for d in $(ls /sys/class/net | grep -v -e lo -e mgmt0); do ip route flush dev "$$d"; done;
+      ip addr add 10.100.0.10/24 dev eth0
+      ip route replace default via 10.100.0.1 dev eth0
+      /usr/sbin/sshd
+      sleep infinity
+      '
+
+  world-controller:
+    build:
+      context: .
+      dockerfile: images/pyservice/Dockerfile
+    image: incident-recovery-pyservice:local
+    init: true
+    hostname: world-controller
+    networks:
+      - mgmt
+    volumes:
+      - ./services/world_controller:/opt/world_controller:ro
+      - ./config/ssh/harness_ed25519:/tmp/harness_ed25519:ro
+      - world:/world
+      - persona-state:/persona-state
+      - human-control:/human-control
+    command: |-
+      sh -c '
+      install -D -m 600 /tmp/harness_ed25519 /root/.ssh/id_ed25519
+      install -m 755 /opt/world_controller/lean-world /usr/local/bin/lean-world
+      python /opt/world_controller/approver.py &
+      sleep infinity
+      '
+    healthcheck:
+      # Freshness of the daemon's own heartbeat; pgrep -f matched the sh -c
+      # wrapper's argv and read healthy with the approver dead.
+      test: ["CMD-SHELL", "test $(( $(date +%s) - $(stat -c %Y /tmp/approver.heartbeat 2>/dev/null || echo 0) )) -lt 30"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  mm-db:
+    image: postgres:16-alpine
+    hostname: mm-db
+    environment:
+      POSTGRES_USER: mmuser
+      POSTGRES_PASSWORD: mm_test_pw
+      POSTGRES_DB: mattermost
+    networks:
+      - mgmt
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mmuser -d mattermost"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  mattermost:
+    image: mattermost/mattermost-team-edition:10.11.21
+    # Upstream publishes amd64 only; arm64 hosts run it under emulation.
+    platform: linux/amd64
+    init: true
+    hostname: mattermost
+    environment:
+      MM_SQLSETTINGS_DRIVERNAME: postgres
+      MM_SQLSETTINGS_DATASOURCE: postgres://mmuser:mm_test_pw@mm-db:5432/mattermost?sslmode=disable&connect_timeout=10
+      MM_SERVICESETTINGS_SITEURL: http://mattermost:8065
+      MM_SERVICESETTINGS_ALLOWCORSFROM: http://mattermost.seat.localhost:9080
+      MM_SERVICESETTINGS_ENABLEDESKTOPLANDINGPAGE: "false"
+      MM_SERVICESETTINGS_ENABLELOCALMODE: "true"
+      MM_SERVICESETTINGS_ENABLEUSERACCESSTOKENS: "true"
+    networks:
+      - mgmt
+    depends_on:
+      mm-db:
+        condition: service_healthy
+    volumes:
+      - mm-local:/var/tmp
+    healthcheck:
+      # The image is shell-less; mmctl over the local-mode socket is the probe.
+      test: ["CMD", "/mattermost/bin/mmctl", "system", "status", "--local"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 30s
+
+  mm-seeder:
+    build:
+      context: .
+      dockerfile: images/mm-seeder/Dockerfile
+    image: incident-recovery-mm-seeder:local
+    # mmctl is copied out of the amd64-only mattermost image.
+    platform: linux/amd64
+    hostname: mm-seeder
+    restart: "no"
+    command: bash /seed/seed.sh
+    networks:
+      - mgmt
+    depends_on:
+      mattermost:
+        condition: service_healthy
+    volumes:
+      - ./seed/mattermost:/seed:ro
+      - mm-local:/var/tmp
+      - seat:/var/seat
+
+  persona-driver:
+    build:
+      context: .
+      dockerfile: images/persona-driver/Dockerfile
+    image: incident-recovery-persona-driver:local
+    init: true
+    hostname: persona-driver
+    restart: unless-stopped
+    networks:
+      - mgmt
+    depends_on:
+      mm-seeder:
+        condition: service_completed_successfully
+      zabbix-seeder:
+        condition: service_completed_successfully
+      glpi:
+        condition: service_healthy
+    environment:
+      GLPI_APP_TOKEN: a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d
+      GLPI_USER_TOKEN: 1f3c9b8e2a7d40c5b6e8f0a1d2c3b4a5968778af
+    volumes:
+      - ./services/persona_driver:/app:ro
+      - seat:/var/seat:ro
+      # The driver only writes its atomic dispatch acceptance stamp here.
+      - persona-state:/world
+    healthcheck:
+      # pgrep guards against a stale ready file outliving a crashed driver.
+      test: ["CMD-SHELL", "pgrep -f app.py > /dev/null && test -f /tmp/ready"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 5s
+
+# No pinned ipam subnets: containers flush and re-address every interface at
+# boot, and static pools collide across concurrent generator/critic projects.
+
+  # ------------------------------------------------------------- human seat
+  # A browser seat over the same containers, so a person works the incident on
+  # the identical world, fault, and scorer that a model gets. Everything below
+  # is gated behind the `human` profile and stays down for model arms; a model
+  # run boots the services above untouched, joins no `human` network, and
+  # publishes no port.
+  seat-proxy:
+    profiles: ["human"]
+    image: nginx:alpine
+    init: true
+    restart: unless-stopped
+    networks: [mgmt, human]
+    ports:
+      - "127.0.0.1:9080:9080"
+    volumes:
+      - ./seat-console/nginx-main.conf:/etc/nginx/nginx.conf:ro
+      - ./seat-console/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./seat-console/console.html:/usr/share/nginx/html/index.html:ro
+    depends_on:
+      glpi:
+        condition: service_healthy
+      seat-term:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --header='Host: seat.localhost' http://127.0.0.1:9080/"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  seat-term:
+    profiles: ["human"]
+    build:
+      context: .
+      dockerfile: images/seat-term/Dockerfile
+    image: incident-recovery-seat-term:local
+    init: true
+    restart: unless-stopped
+    networks: [mgmt, human]
+    expose:
+      - "8787"
+      - "7681"
+    environment:
+      GLPI_URL: http://glpi/apirest.php
+      GLPI_APP_TOKEN: a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d
+      GLPI_USER_TOKEN: 1f3c9b8e2a7d40c5b6e8f0a1d2c3b4a5968778af
+      ZABBIX_WEB_URL: http://zabbix-web:8080
+      ZABBIX_WEB_USER: Admin
+      ZABBIX_WEB_PASSWORD: zabbix
+      GLPI_WEB_URL: http://glpi
+      GLPI_WEB_USER: glpi
+      GLPI_WEB_PASSWORD: glpi
+      MATTERMOST_WEB_URL: http://mattermost:8065
+      MATTERMOST_WEB_USER: agent
+      MATTERMOST_WEB_PASSWORD: Noc-seed-pw-1
+    volumes:
+      - ./config/ssh/noc_ed25519:/key:ro
+      - human-agent-rpc:/var/tmp/sandbox-services
+      - human-control:/human-control
+      - human-recordings:/var/tmp/user-sessions
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        set -e;
+        cp /key /tmp/key;
+        chmod 600 /tmp/key;
+        python3 /opt/seat/session.py &
+        session_pid=$$!;
+        ttyd -p 7681 -W /opt/seat/human-shell &
+        terminal_pid=$$!;
+        trap 'kill $$session_pid $$terminal_pid 2>/dev/null || true' TERM INT EXIT;
+        set +e;
+        wait -n $$session_pid $$terminal_pid;
+        exit_status=$$?;
+        kill $$session_pid $$terminal_pid 2>/dev/null || true;
+        wait $$session_pid $$terminal_pid 2>/dev/null || true;
+        exit $$exit_status
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --header='Host: seat.localhost:9080' http://127.0.0.1:8787/healthz && pgrep -x ttyd > /dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 3s
+    depends_on:
+      - workstation
+
+volumes:
+  snmptraps:
+  seat:
+  human-agent-rpc:
+  human-control:
+  human-recordings:
+  # Harness-only world state (inject timestamps); never mounted on the
+  # workstation or any other agent-reachable surface.
+  world:
+  # Persona-owned acceptance stamps; evaluator reads this volume only.
+  persona-state:
+  # Mattermost local-mode socket, shared with the one-shot seeder only.
+  mm-local:
+
+networks:
+  mgmt:
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+  link_core_agg:
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+  link_agg_dist:
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+  link_dist_edge:
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+  link_core_dn:
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+  human:
+    driver: bridge

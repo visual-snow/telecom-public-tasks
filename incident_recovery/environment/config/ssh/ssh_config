@@ -1,0 +1,7 @@
+Host *
+  User noc
+  IdentityFile ~/.ssh/id_ed25519
+  # Managed jump-host policy: trust a device's key on first contact so the
+  # seat's plain `ssh <router>` works on a fresh boot (keys are minted per
+  # container, so there is no stable known_hosts to bake).
+  StrictHostKeyChecking accept-new

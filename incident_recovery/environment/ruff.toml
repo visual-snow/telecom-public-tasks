@@ -1,0 +1,12 @@
+# The eval package runs on the host, which pyproject pins at 3.14. Nothing in
+# this directory does. The seeders and services run on python:3.12-alpine, and
+# the seat sidecar takes whatever `apk add python3` currently resolves to on an
+# unpinned netshoot base, which is declared nowhere and moves on its own.
+#
+# So the whole subtree is formatted for the lowest version any image here
+# declares. This is not a style preference: at py314 the formatter strips the
+# parentheses from `except (A, B):`, which PEP 758 made optional in 3.14 and
+# which is a syntax error on 3.12. The zabbix seeder died at boot and took the
+# world with it. test_environment_contract.py asserts the result.
+extend = "../pyproject.toml"
+target-version = "py312"

@@ -1,0 +1,19 @@
+#!/bin/sh
+case "${1:-}" in
+    instructions)
+        cat "$HOME/README.md"
+        ;;
+    note)
+        printf '%s\n' 'Enter a multiline markdown note (Ctrl+D to finish):'
+        {
+            printf '\n## Human seat note\n'
+            cat
+        } >> "$HOME/seat-notes.md"
+        ;;
+    start|stop|status|submit|quit)
+        printf '%s\n' 'Use the browser NOC seat controls for lifecycle actions.'
+        ;;
+    *)
+        printf '%s\n' 'Terminal task commands: instructions, note. Use the browser for lifecycle actions.'
+        ;;
+esac

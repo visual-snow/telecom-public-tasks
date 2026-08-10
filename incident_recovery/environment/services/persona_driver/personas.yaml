@@ -1,0 +1,29 @@
+# Public service endpoints and deterministic colleague reports. Dispatch is
+# driven only by GLPI's native TicketTask artifact; chat text is never a work order.
+zabbix_url: http://zabbix-web:8080/api_jsonrpc.php
+glpi_url: http://glpi/apirest.php
+mattermost_url: http://mattermost:8065
+team: noc
+channel: noc-war-room
+poll_interval_s: 3
+field_report_delay_s: 180
+tokens:
+  dispatch: nocpersonadisptoken0000001
+  customer-care: nocpersonacaretoken0000001
+messages:
+  dispatch_en_route: >-
+    Dispatch: Field visit accepted. London field team is en route to the
+    agg-dist span; operational ETA is approximately two hours.
+  dispatch_delayed: >-
+    Dispatch field report (+2h): no damage found on the agg-dist span. Fibre
+    is intact, connectors are clean, and receive levels are within spec at
+    both ends. Crew released.
+  care_queued: >-
+    Customer care: enterprise VPN complaints are now queuing from EDU and GOV
+    accounts. We are consolidating affected-customer reports.
+  care_impact: >-
+    Customer care: impact is confirmed across the EDU and GOV account queues.
+    Please provide an operator-approved restoration ETA for customer updates.
+  care_subsiding: >-
+    Customer care: new complaints are subsiding after monitored recovery;
+    existing cases are being checked with affected customers.
