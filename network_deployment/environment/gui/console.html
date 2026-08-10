@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOC seat — network deployment</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: #14161a; color: #d7dae0;
+         font: 13.5px/1.5 -apple-system, "Segoe UI", sans-serif; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: #1c1f24;
+           border-bottom: 1px solid #2c3038; flex-shrink: 0; }
+  header .title { font-weight: 700; font-size: 14px; }
+  header .title small { color: #8a8f99; font-weight: 400; margin-left: 8px; }
+  nav { display: flex; gap: 4px; margin-left: 18px; }
+  nav button { background: none; border: 1px solid transparent; color: #a6abb5; font: inherit; font-size: 13px;
+               padding: 5px 13px; border-radius: 6px; cursor: pointer; }
+  nav button:hover { color: #fff; }
+  nav button.on { background: #2a2e35; color: #fff; border-color: #3a3f48; }
+  .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  #combadge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #5a5f6a; color: #fff; }
+  #combadge.ok { background: #2e7d43; }
+
+  #hint { display: none; align-items: center; gap: 10px; padding: 6px 14px; background: #20242a;
+          border-bottom: 1px solid #2c3038; font-size: 12.5px; color: #a6abb5; flex-shrink: 0; }
+  #hint.on { display: flex; }
+  #hint b { color: #e0e3e8; }
+  #hint code { font-family: ui-monospace, monospace; background: #2a2e35; padding: 1px 6px; border-radius: 4px; color: #d7dae0; }
+  #hint .x { margin-left: auto; cursor: pointer; color: #6f747e; }
+
+  main { flex: 1; position: relative; min-height: 0; }
+  .view { position: absolute; inset: 0; display: none; overflow: auto; }
+  .view.on { display: block; }
+  iframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+  #v-grid { display: none; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: #2c3038; overflow: hidden; }
+  #v-grid.on { display: grid; }
+  #v-grid .cell { position: relative; overflow: auto; background: #14161a; }
+  #v-grid .cell span.tag { position: absolute; top: 0; left: 0; z-index: 2; font-size: 10px; font-weight: 700;
+                       background: rgba(20,22,26,0.85); color: #cfd3da; padding: 2px 8px; border-radius: 0 0 6px 0; }
+
+  /* Customer chat */
+  .chatwrap { max-width: 720px; margin: 0 auto; padding: 30px 24px 60px; }
+  .msg { display: flex; gap: 10px; margin: 0 0 18px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 13px; color: #fff; }
+  .avatar.cust { background: #3b6ea5; }
+  .avatar.disp { background: #5a5f6a; }
+  .bubble { background: #1e2126; border: 1px solid #2c3038; border-radius: 10px; padding: 10px 14px; min-width: 0; }
+  .bubble .who { font-weight: 700; color: #fff; font-size: 12.5px; margin-bottom: 4px; }
+  .bubble .who small { color: #8a8f99; font-weight: 400; margin-left: 8px; }
+  .bubble pre { margin: 0; font: inherit; white-space: pre-wrap; color: #c8cdd5; }
+  .bubble.note { background: #191c20; }
+  .bubble code { font-family: ui-monospace, monospace; background: #2a2e35; padding: 1px 6px; border-radius: 4px; }
+
+  /* Network / commissioning board */
+  .netwrap { max-width: 780px; margin: 0 auto; padding: 30px 24px 60px; }
+  .netwrap h1 { font-size: 17px; color: #fff; margin: 0 0 2px; }
+  .netwrap .sub { color: #8a8f99; font-size: 12.5px; margin: 0 0 20px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 0 0 22px; }
+  .kpi { background: #1a1c21; border: 1px solid #2c3038; border-radius: 8px; padding: 10px 12px; }
+  .kpi .v { font: 700 20px ui-monospace, monospace; color: #fff; }
+  .kpi .l { color: #8a8f99; font-size: 11.5px; margin-top: 2px; }
+  .step { display: flex; align-items: baseline; gap: 12px; background: #1a1c21; border: 1px solid #2c3038;
+          border-radius: 8px; padding: 12px 16px; margin: 0 0 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #4a4f58; flex-shrink: 0; position: relative; top: 1px; }
+  .step.done .dot { background: #58c273; }
+  .step .name { font-weight: 700; color: #e0e3e8; min-width: 200px; }
+  .step.done .name { color: #fff; }
+  .step .detail { color: #8a8f99; font-size: 12.5px; }
+  .step.done .detail { color: #a9d8b5; }
+  .nfrow { display: flex; gap: 8px; }
+  .nfrow em { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 5px;
+              background: #2a2e35; color: #8a8f99; }
+  .nfrow em.up { background: #24402c; color: #7fd193; }
+  .netnote { color: #6f747e; font-size: 11.5px; margin-top: 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="title">NOC seat<small>network deployment &middot; live 5G core, real measurements</small></span>
+  <nav>
+    <button data-v="chat" class="on" onclick="show('chat')">Customer</button>
+    <button data-v="term" onclick="show('term')">Terminal</button>
+    <button data-v="edit" onclick="show('edit')">Editor</button>
+    <button data-v="net" onclick="show('net')">Network</button>
+    <button data-v="sub" onclick="show('sub')">Subscribers</button>
+    <button data-v="grid" onclick="show('grid')">Grid</button>
+  </nav>
+  <div class="right"><span id="combadge">COMMISSIONING 0/5</span></div>
+</header>
+
+<div id="hint"><span id="hinttext"></span><span class="x" onclick="document.getElementById('hint').classList.remove('on')">&#10005;</span></div>
+
+<main>
+  <div class="view on" id="v-chat"><div class="chatwrap" id="chat"></div></div>
+
+  <div class="view" id="v-net">
+    <div class="netwrap">
+      <h1>Commissioning</h1>
+      <p class="sub">Live from the core functions&rsquo; own 3GPP TS 28.552 counters &middot; refreshes every 3&nbsp;s</p>
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="k-gnb">&ndash;</div><div class="l">gNBs connected</div></div>
+        <div class="kpi"><div class="v" id="k-ue">&ndash;</div><div class="l">UEs registered</div></div>
+        <div class="kpi"><div class="v" id="k-sess">&ndash;</div><div class="l">PDU sessions</div></div>
+        <div class="kpi"><div class="v" id="k-rtt">&ndash;</div><div class="l">Round-trip (ms)</div></div>
+        <div class="kpi"><div class="v" id="k-loss">&ndash;</div><div class="l">Packet loss (%)</div></div>
+      </div>
+      <div class="step" id="s-core"><span class="dot"></span><span class="name">Core functions online</span>
+        <span class="detail nfrow"><em id="nf-amf">AMF</em><em id="nf-smf">SMF</em><em id="nf-upf">UPF</em><em id="nf-pcf">PCF</em></span></div>
+      <div class="step" id="s-gnb"><span class="dot"></span><span class="name">gNB connected</span><span class="detail" id="d-gnb">waiting for the radio network</span></div>
+      <div class="step" id="s-ue"><span class="dot"></span><span class="name">UE registered</span><span class="detail" id="d-ue">waiting for registration</span></div>
+      <div class="step" id="s-sess"><span class="dot"></span><span class="name">PDU session established</span><span class="detail" id="d-sess">waiting for session</span></div>
+      <div class="step" id="s-traf"><span class="dot"></span><span class="name">Service round-trip verified</span><span class="detail" id="d-traf">no round-trip yet</span></div>
+      <p class="netnote">A grey step is not an error: it is a network that has not been deployed yet.
+      Steps turn green as your configuration boots and the service comes alive.</p>
+    </div>
+  </div>
+
+  <div class="view" id="v-term"><iframe data-src="http://127.0.0.1:9183/" style="background:#000"></iframe></div>
+  <div class="view" id="v-edit"><iframe data-src="http://127.0.0.1:9182/"></iframe></div>
+  <div class="view" id="v-sub"><iframe data-src="http://127.0.0.1:9181/"></iframe></div>
+
+  <div class="view" id="v-grid">
+    <div class="cell"><span class="tag">CUSTOMER</span><div class="chatwrap" id="chat2"></div></div>
+    <div class="cell"><span class="tag">TERMINAL</span><iframe data-src="http://127.0.0.1:9183/" style="background:#000"></iframe></div>
+    <div class="cell"><span class="tag">EDITOR</span><iframe data-src="http://127.0.0.1:9182/"></iframe></div>
+    <div class="cell"><span class="tag">SUBSCRIBERS</span><iframe data-src="http://127.0.0.1:9181/"></iframe></div>
+  </div>
+</main>
+
+<script>
+  function $(id) { return document.getElementById(id); }
+  var HINTS = {
+    chat: 'The customer\'s service request. Work it in the Terminal or Editor tab; the deployment boots when you <code>touch /config/READY</code>.',
+    term: 'Shell on the deployment workspace. Start with <code>cp /templates/* /config/</code>, edit the <code>REPLACE_*</code> placeholders, finish with <code>touch /config/READY</code>.',
+    edit: 'File editor over <code>/config</code>. Copy the templates in from the Terminal first (<code>cp /templates/* /config/</code>), then edit and save here.',
+    net: 'Commissioning board, read straight off the core\'s own metrics endpoints. Grey = not deployed yet; green = alive.',
+    sub: 'Open5GS WebUI &mdash; subscribers, slices, 5QI, AMBR. Signed in automatically. Writes land in the same MongoDB the core reads.',
+    grid: 'Everything at once. Each pane is live.'
+  };
+  function show(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('on'); });
+    document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === name); });
+    var v = $('v-' + name);
+    v.classList.add('on');
+    v.querySelectorAll('iframe[data-src]').forEach(function (f) { if (!f.src) f.src = f.dataset.src; });
+    var h = $('hint');
+    if (HINTS[name]) { $('hinttext').innerHTML = HINTS[name]; h.classList.add('on'); }
+    else h.classList.remove('on');
+  }
+
+  // ------------------------------------------------------------ customer chat
+  function bubble(who, sub, avatar, cls) {
+    var d = document.createElement('div');
+    d.className = 'msg';
+    d.innerHTML = '<div class="avatar ' + avatar + '">' + (avatar === 'cust' ? 'CT' : 'OP') + '</div>' +
+      '<div class="bubble ' + cls + '"><div class="who">' + who + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
+      '<pre></pre></div>';
+    return d;
+  }
+  function renderChat(order) {
+    ['chat', 'chat2'].forEach(function (id) {
+      var el = $(id);
+      el.innerHTML = '';
+      if (order && order.work_order) {
+        var b = bubble(order.operator || 'Customer', order.domain || '', 'cust', '');
+        b.querySelector('pre').textContent = order.work_order; // untrusted text, never innerHTML
+        el.appendChild(b);
+      } else {
+        var f = bubble('Dispatch', '', 'disp', 'note');
+        f.querySelector('pre').innerHTML = 'The customer request arrives with your seat: run <code>task instructions</code> in the terminal.';
+        el.appendChild(f);
+      }
+      var n = bubble('Dispatch', 'operations', 'disp', 'note');
+      n.querySelector('pre').innerHTML = 'No reply needed. Work it in the <b>Terminal</b> tab: <code>cp /templates/* /config/</code>, fill every <code>REPLACE_*</code> placeholder (the <b>Editor</b> tab edits the same files), then <code>touch /config/READY</code>. The <b>Network</b> tab tracks commissioning as your core boots.';
+      el.appendChild(n);
+    });
+  }
+  fetch('/order.json').then(function (r) { return r.json(); }).then(renderChat).catch(function () { renderChat(null); });
+
+  // ------------------------------------------------- commissioning board poll
+  var NF = ['amf', 'smf', 'upf', 'pcf'];
+  function parseProm(text) {
+    var m = {};
+    text.split('\n').forEach(function (line) {
+      if (!line || line[0] === '#') return;
+      var sp = line.lastIndexOf(' ');
+      var name = line.slice(0, sp).split('{')[0].trim();
+      var val = parseFloat(line.slice(sp + 1));
+      if (name && !isNaN(val)) m[name] = (m[name] || 0) + val;
+    });
+    return m;
+  }
+  function setStep(id, done, detail, detailId) {
+    $(id).classList.toggle('done', done);
+    if (detailId && detail !== null) $(detailId).textContent = detail;
+  }
+  function poll() {
+    var fetches = NF.map(function (nf) {
+      return fetch('/nf/' + nf).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; });
+    });
+    fetches.push(fetch('/verify.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+    Promise.all(fetches).then(function (results) {
+      var verify = results.pop();
+      var up = {}, m = {};
+      NF.forEach(function (nf, i) {
+        up[nf] = results[i] !== null;
+        m[nf] = results[i] ? parseProm(results[i]) : {};
+        $('nf-' + nf).classList.toggle('up', up[nf]);
+      });
+      var gnb = m.amf.gnb || 0, ue = m.amf.ran_ue || 0;
+      var sess = m.upf.fivegs_upffunction_upf_sessionnbr || m.smf.ues_active || 0;
+      $('k-gnb').textContent = up.amf ? gnb : '–';
+      $('k-ue').textContent = up.amf ? ue : '–';
+      $('k-sess').textContent = (up.upf || up.smf) ? sess : '–';
+
+      var verified = !!(verify && verify.up);
+      $('k-rtt').textContent = verified ? verify.rtt_ms : '–';
+      $('k-loss').textContent = verified ? verify.loss_pct : '–';
+
+      var coreUp = NF.every(function (nf) { return up[nf]; });
+      setStep('s-core', coreUp, null, null);
+      setStep('s-gnb', gnb > 0, gnb > 0 ? gnb + ' connected' : 'waiting for the radio network', 'd-gnb');
+      setStep('s-ue', ue > 0, ue > 0 ? ue + ' registered' : 'waiting for registration', 'd-ue');
+      setStep('s-sess', sess > 0, sess > 0 ? sess + ' active' : 'waiting for session', 'd-sess');
+      setStep('s-traf', verified, verified ? 'RTT ' + verify.rtt_ms + ' ms · loss ' + verify.loss_pct + '%' : 'no round-trip yet', 'd-traf');
+
+      var n = [coreUp, gnb > 0, ue > 0, sess > 0, verified].filter(Boolean).length;
+      $('combadge').textContent = n === 5 ? 'SERVICE LIVE 5/5' : 'COMMISSIONING ' + n + '/5';
+      $('combadge').className = n === 5 ? 'ok' : '';
+    });
+  }
+  poll();
+  setInterval(poll, 3000);
+</script>
+</body>
+</html>
