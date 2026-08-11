@@ -29,7 +29,7 @@ def _run(script: str):
         display="none",
     )[0]
     assert log.status == "success", log.error
-    return log.samples[0].scores["lean_noc_scorer"]
+    return log.samples[0].scores["incident_scorer"]
 
 
 def test_reference_passes_with_full_checklist():

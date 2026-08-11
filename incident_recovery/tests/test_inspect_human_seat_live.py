@@ -451,7 +451,7 @@ def test_project_resources_use_kind_specific_docker_formats(monkeypatch):
 def test_real_inspect_human_seat_bootstraps_every_managed_service(tmp_path: Path):
     before = _compose_projects()
     matching = sorted(name for name in before if PROJECT_NAME.fullmatch(name))
-    assert not matching, f"another lean_noc Inspect project is active: {matching}"
+    assert not matching, f"another incident_recovery Inspect project is active: {matching}"
 
     log_path = tmp_path / "inspect-human-seat.log"
     log_dir = tmp_path / "logs"

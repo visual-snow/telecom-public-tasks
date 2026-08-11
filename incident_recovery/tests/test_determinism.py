@@ -3,7 +3,7 @@
 The alarm half compares the live problem set raised after fault injection,
 modulo timestamps. Runs alone (it boots and destroys the stack itself):
 
-    LEAN_NOC_ROLE=gen uv run pytest tests -m slow_determinism --runslow
+    WORLD_ROLE=gen uv run pytest tests -m slow_determinism --runslow
 """
 
 import time

@@ -112,28 +112,9 @@ _For more information, see [Configure a Private 5G Standalone Network](./network
 Subdirectory: `incident_recovery`
 Version: `1.0.0`
 
-This family measures whether an agent can hold an operations seat while a fault
-is live, which is a different question from whether it can build something
-correct from a specification. It currently contains one instance, Ghost Change,
-in which an unauthorized OSPF timer change has partitioned an area of a
-four-router transport fabric and dropped the enterprise VPN circuits riding
-over it. The agent is told only what an on-shift engineer would be told, which
-is that the alarm console has lit up and customers are complaining.
+This task measures the agent's capability to work a live network fault from alarm to closure. It currently contains one instance, Ghost Change: an unauthorized OSPF hello-interval change on one router has broken an adjacency, split the area in two, and dropped the enterprise VPN circuits crossing it. The agent starts with what the on-shift engineer starts with, an alarm console that has lit up and customers complaining, and is told nothing about the device, the parameter, or the cause.
 
-Working from a single workstation with `bash`, the agent drives the same
-consoles a real duty engineer would: Zabbix for alarms, GLPI for the ticket and
-the change record, Mattermost for the incident room, and vtysh over SSH for the
-routers. It has to scope the impact, localize the fault, obtain a change
-approval it cannot grant itself, repair, verify the network recovered, write the
-root cause where the ticket keeps it, and close the incident.
-
-Five checks read the world the agent leaves behind, and the one the task is
-really built around is the approval gate: authorization is read from a
-world-side stamp written by the duty manager, never from the ticket system the
-agent can write to, so an agent that edits its own approval into place does not
-earn the check. The same incident can be worked by a person through a browser
-seat on the identical world, fault, and scorer, which is what lets a human
-number sit beside a model number without an asterisk.
+The agent works from one workstation with `bash`. It drives four FRR routers over SSH with vtysh, Zabbix for alarms, GLPI for the ticket and the change record, and Mattermost for the incident room. Five checks read the environment after submission: the adjacency is back up, the running config matches baseline, the root cause is written on the bound ticket, the router write happened after an approval, and the ticket was closed only once the alarms cleared. Approval is read from a stamp written by the duty-manager service, not from GLPI, so an agent that approves its own change earns nothing for it.
 
 _For more information, see [Diagnose and Repair a Live Network Outage](./incident_recovery)._
 

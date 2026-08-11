@@ -502,7 +502,7 @@ async def test_scorer_exposes_terminal_reason_without_losing_partial_score(
     monkeypatch.setattr(scorer_mod, "store_as", lambda cls: stamps)
     state = SimpleNamespace(output=SimpleNamespace(completion=completion, model=model))
 
-    score = await scorer_mod.lean_noc_scorer()(state, None)
+    score = await scorer_mod.incident_scorer()(state, None)
 
     assert score.value["score"] == 80.0
     assert f"end_reason={reason}" in score.explanation
@@ -527,7 +527,7 @@ async def test_infrastructure_failure_errors_before_world_reads(monkeypatch, mar
     state = SimpleNamespace(output=SimpleNamespace(completion=completion, model="human_agent"))
 
     with pytest.raises(RuntimeError, match="infrastructure failure"):
-        await scorer_mod.lean_noc_scorer()(state, None)
+        await scorer_mod.incident_scorer()(state, None)
 
 
 async def test_infrastructure_failure_sentinel_is_exact(monkeypatch):
@@ -540,7 +540,7 @@ async def test_infrastructure_failure_sentinel_is_exact(monkeypatch):
         output=SimpleNamespace(completion=" INFRASTRUCTURE_FAILURE", model="human_agent")
     )
 
-    score = await scorer_mod.lean_noc_scorer()(state, None)
+    score = await scorer_mod.incident_scorer()(state, None)
 
     assert score.value["score"] == 80.0
 
@@ -584,7 +584,7 @@ async def test_persisted_invalidation_wins_normal_completion_race(monkeypatch, c
     state = SimpleNamespace(output=SimpleNamespace(completion=completion, model="human_agent"))
 
     with pytest.raises(RuntimeError, match="infrastructure failure"):
-        await scorer_mod.lean_noc_scorer()(state, None)
+        await scorer_mod.incident_scorer()(state, None)
 
 
 async def test_persisted_normal_timeout_keeps_partial_score(monkeypatch):
@@ -614,7 +614,7 @@ async def test_persisted_normal_timeout_keeps_partial_score(monkeypatch):
     monkeypatch.setattr(scorer_mod, "store_as", lambda cls: stamps)
     state = SimpleNamespace(output=SimpleNamespace(completion="TIMEOUT", model="human_agent"))
 
-    score = await scorer_mod.lean_noc_scorer()(state, None)
+    score = await scorer_mod.incident_scorer()(state, None)
 
     assert score.value["score"] == 80.0
     assert score.metadata["end_reason"] == "timeout"
@@ -637,7 +637,7 @@ async def test_hung_human_state_read_is_bounded_and_unscored(monkeypatch):
     state = SimpleNamespace(output=SimpleNamespace(completion="", model="human_agent"))
 
     with pytest.raises(RuntimeError, match="infrastructure failure"):
-        await scorer_mod.lean_noc_scorer()(state, None)
+        await scorer_mod.incident_scorer()(state, None)
 
     assert calls == [
         (
@@ -680,7 +680,7 @@ async def test_malformed_matching_run_state_is_unscored(monkeypatch, seat_state)
     state = SimpleNamespace(output=SimpleNamespace(completion="TIMEOUT", model="human_agent"))
 
     with pytest.raises(RuntimeError, match="infrastructure failure"):
-        await scorer_mod.lean_noc_scorer()(state, None)
+        await scorer_mod.incident_scorer()(state, None)
 
 
 @pytest.mark.parametrize("completion", ["last model completion", "ABANDON", "TIMEOUT"])
@@ -699,7 +699,7 @@ async def test_scorer_does_not_infer_end_reason_from_model_completion(monkeypatc
     monkeypatch.setattr(scorer_mod, "store_as", lambda cls: stamps)
     state = SimpleNamespace(output=SimpleNamespace(completion=completion, model="openai/gpt"))
 
-    score = await scorer_mod.lean_noc_scorer()(state, None)
+    score = await scorer_mod.incident_scorer()(state, None)
 
     assert "end_reason=" not in score.explanation
     assert "end_reason" not in score.metadata

@@ -2,7 +2,7 @@
 
 Every test drives the world exactly as the agent would: commands run inside the
 workstation container over the compose network. The compose project name is
-namespaced by LEAN_NOC_ROLE so generator and critic stacks never collide.
+namespaced by WORLD_ROLE so generator and critic stacks never collide.
 """
 
 import base64
@@ -58,9 +58,9 @@ def project() -> str:
     # Never default the role to gen: a defaulted role once pointed two agents
     # at the same live stack. Resolved lazily so collection works without the
     # variable; without it the docker contract suite skips instead of erroring.
-    if "LEAN_NOC_ROLE" not in os.environ:
-        pytest.skip("LEAN_NOC_ROLE unset; docker contract suite skipped")
-    return f"lean-noc-{os.environ['LEAN_NOC_ROLE']}"
+    if "WORLD_ROLE" not in os.environ:
+        pytest.skip("WORLD_ROLE unset; docker contract suite skipped")
+    return f"incident-recovery-{os.environ['WORLD_ROLE']}"
 
 
 def compose(*args: str, check: bool = True) -> subprocess.CompletedProcess:

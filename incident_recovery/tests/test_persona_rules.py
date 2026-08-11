@@ -86,7 +86,7 @@ def test_resolved_incident_identity_can_be_recovered_from_public_post_marker(
     markers = {
         persona_app.marker("customer-care", "queued", "900"),
         persona_app.marker("dispatch", "en-route", "77"),
-        "<!-- lean-noc:customer-care:queued:not-a-number -->",
+        "<!-- incident:customer-care:queued:not-a-number -->",
     }
     assert persona_app.care_event_ids(markers) == ["900"]
 

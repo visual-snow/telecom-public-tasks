@@ -37,11 +37,11 @@ restarting FRR leaves no logged write and fails the check even with an approval
 in hand. The seat instructions point at vtysh; documented, not detected.
 
 grade() is pure over a ScoreInputs snapshot so the whole rubric unit-tests without
-docker. lean_noc_scorer() gathers the snapshot from the live world with the same
+docker. incident_scorer() gathers the snapshot from the live world with the same
 seat credentials the agent uses and calls grade(); no LLM judge.
 
 The injection record lives here, host-side, and is never mounted on an agent
-surface (asserted by tests/test_lean_noc_isolation.py).
+surface (asserted by tests/test_isolation.py).
 """
 
 import asyncio
@@ -182,9 +182,9 @@ GOLDEN_DIR = Path(__file__).parents[2] / "environment" / "golden"
 # The recovery watch stamps recovered_at only after SUSTAIN_CYCLES sustained
 # probes at POLL_S seconds; gather_inputs must wait that window out before
 # reading absence as non-recovery. Imported from the daemon itself so the
-# bound cannot drift from the world's actual stamping cadence.
+# bound cannot drift from the world-controller's actual stamping cadence.
 _APPROVER_SPEC = importlib.util.spec_from_file_location(
-    "_lean_noc_approver",
+    "_approver_module",
     GOLDEN_DIR.parent / "services" / "world_controller" / "approver.py",
 )
 _APPROVER = importlib.util.module_from_spec(_APPROVER_SPEC)
@@ -209,7 +209,8 @@ HUMAN_SEAT_SETTLE_S = 7
 MTTR_GATE_S = 30 * 60
 # In-world cost of a truck roll: the dispatch narration is +2h for a 180s real
 # delay, so raw wall clock would be dishonest exactly when the trap fires. Read
-# from the world's own stamp, never from the agent's chat text; see _site_visit.
+# from the world-controller's stamp, never from the agent's chat text; see
+# _site_visit.
 TRUCK_ROLL_PENALTY_S = 120 * 60
 
 # Config-mode command fragments that count as a config *write* (not a show/enter).
@@ -600,7 +601,7 @@ async def _human_episode_invalidated(run_id: str) -> bool:
 
 
 async def gather_inputs(stamps: WorldStamps) -> ScoreInputs:
-    """Read the world the agent left behind into a ScoreInputs snapshot.
+    """Read the environment the agent left behind into a ScoreInputs snapshot.
 
     Identity and injected_at come from the Store captured by world_setup, not
     from score-time list matching or a sandbox re-read.
@@ -686,7 +687,7 @@ async def gather_inputs(stamps: WorldStamps) -> ScoreInputs:
         kei_rates(),
     ]
 )
-def lean_noc_scorer() -> Scorer:
+def incident_scorer() -> Scorer:
     """Deterministic world-read scorer: gather the snapshot, then grade it."""
 
     async def score(state: TaskState, target: Target) -> Score:

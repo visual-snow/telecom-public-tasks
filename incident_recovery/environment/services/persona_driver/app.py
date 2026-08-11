@@ -132,12 +132,12 @@ def dispatch_task(
 
 
 def marker(actor: str, stage: str, identity: str) -> str:
-    return f"<!-- lean-noc:{actor}:{stage}:{identity} -->"
+    return f"<!-- incident:{actor}:{stage}:{identity} -->"
 
 
 def markers_from_posts(posts: list[dict], persona_user_ids: dict[str, str]) -> set[str]:
     markers: set[str] = set()
-    prefix = "<!-- lean-noc:"
+    prefix = "<!-- incident:"
     for post in posts:
         message = post.get("message", "")
         start = 0
@@ -154,7 +154,7 @@ def markers_from_posts(posts: list[dict], persona_user_ids: dict[str, str]) -> s
 
 
 def care_event_ids(posted_markers: set[str]) -> list[str]:
-    prefix = "<!-- lean-noc:customer-care:queued:"
+    prefix = "<!-- incident:customer-care:queued:"
     ids = {
         value
         for value in (

@@ -3,7 +3,7 @@
 The agent works the incident from the workstation seat with a single bash tool,
 exactly as the on-shift engineer would. The prompt gives operator-language symptoms
 only; it never names the device, parameter, or cause. Scoring is a deterministic
-code-only read of the world the agent leaves behind (see scorer.py).
+code-only read of the environment the agent leaves behind (see scorer.py).
 """
 
 import os
@@ -13,7 +13,7 @@ from inspect_ai import Epochs, Task, task
 from inspect_ai.dataset import Sample
 
 from incident_recovery.agents import build
-from incident_recovery.scorer import lean_noc_scorer
+from incident_recovery.scorer import incident_scorer
 from incident_recovery.solver import clear_world, world_setup
 
 COMPOSE_FILE = str(Path(__file__).parents[2] / "environment" / "compose.yaml")
@@ -82,7 +82,7 @@ def ghost_change(
         # fault injection.
         setup=world_setup(time_limit if agent == "human" else None),
         solver=build(agent, INSTRUCTIONS),
-        scorer=lean_noc_scorer(),
+        scorer=incident_scorer(),
         sandbox=("docker", COMPOSE_FILE),
         # Stale /world stamps from an interrupted run must never leak into the
         # next episode on a reused sandbox project.

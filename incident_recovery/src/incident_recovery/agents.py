@@ -116,8 +116,8 @@ _BUILDERS: dict[str, Callable[[str], Solver]] = {
     # model scores get a human baseline with no asterisk. The seat itself is a
     # browser console (profile-gated in environment/compose.yaml); this entry only wires Inspect's
     # human lifecycle behind it.
-    #   answer=False          the world is the answer; the scorer reads GLPI,
-    #                         the routers, and the world volume, never a string.
+    #   answer=False          nothing is submitted as text; the scorer reads
+    #                         GLPI, the routers, and the world volume directly.
     #   bashrc=HUMAN_BASHRC   terminal `task` keeps instructions and note, and
     #                         redirects lifecycle verbs to the browser controls
     #                         so there is one authoritative clock.

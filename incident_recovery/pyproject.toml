@@ -41,7 +41,7 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 # No `live` marker, unlike the sibling families: the docker contract suite is
-# gated on LEAN_NOC_ROLE instead, which skips rather than errors when the
+# gated on WORLD_ROLE instead, which skips rather than errors when the
 # variable is unset and additionally namespaces the compose project so two
 # stacks cannot collide. `uv run pytest` passes with no docker daemon either way.
 markers = [
