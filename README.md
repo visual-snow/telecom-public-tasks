@@ -1,6 +1,6 @@
 # Telecom Task Suite (Public)
 
-This repo contains source code for three task families covering telecom network
+This repo contains source code for four task families covering telecom network
 operations.
 
 We intend for these tasks to serve as public evaluation material aimed at
@@ -61,6 +61,7 @@ The task path per family:
 | `optimal_sla` | `src/optimal_sla/task.py@optimal_sla` |
 | `network_deployment` | `src/network_deployment/task.py` |
 | `incident_recovery` | `src/incident_recovery/task.py@ghost_change` |
+| `ddos_defense` | `src/ddos_mitigation_bench/task.py@ddos_defense` |
 
 Task variants are selected with `-T`, and each family README lists its own:
 
@@ -118,6 +119,14 @@ The agent works from one workstation with `bash`. It drives four FRR routers ove
 
 _For more information, see [Diagnose and Repair a Live Network Outage](./incident_recovery)._
 
+## DDos Defense
+Subdirectory: `ddos_defense`
+Version: `0.0.0`
+
+DDos Defense is an evaluation that measure AI's capability to build a defense against a DDos Attack in a simulated network environment.
+
+_For more information, see [DDos Defense](./ddos_defense)._
+
 ## License
 
 This repo is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
@@ -134,7 +143,7 @@ including:
 3. Not using this evaluation material to train or otherwise improve the abilities
    of frontier models, except as part of the intended use-case.
 
-Every family README opens with two canary GUIDs, one constant across this
+Every family README contains two canary GUIDs, one constant across this
 repository and one identifying the family, so that contamination can be detected
 later. Please leave them in place when you copy a task. If you find a family in a
 training corpus, please let us know.
