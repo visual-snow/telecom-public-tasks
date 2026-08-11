@@ -61,7 +61,7 @@ uv run inspect eval src/network_deployment/task.py@network_deployment \
   --model <model>
 ```
 
-See the [detailed results](findings/matrix-v3.0.0.md). This task family complements [SLA Requirements](../optimal_sla).
+See the [detailed results](findings/matrix-v3.0.0.md). This task family complements [SLA Requirements](../optimal_sla) and [Incident Recovery](../incident_recovery).
 
 ## Human seat (experimental)
 

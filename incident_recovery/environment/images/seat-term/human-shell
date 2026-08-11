@@ -1,0 +1,8 @@
+#!/bin/sh
+umask 077
+timestamp="$(date +%Y%m%d_%H%M%S)_$$"
+exec script -q -f -m advanced \
+    -I "/var/tmp/user-sessions/noc_${timestamp}.input" \
+    -O "/var/tmp/user-sessions/noc_${timestamp}.output" \
+    -T "/var/tmp/user-sessions/noc_${timestamp}.timing" \
+    -c "ssh -i /tmp/key -o StrictHostKeyChecking=accept-new noc@workstation"

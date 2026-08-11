@@ -1,0 +1,37 @@
+Building configuration...
+
+Current configuration:
+!
+frr version 8.4.4
+frr defaults traditional
+hostname dist-lon
+log syslog informational
+agentx
+no ipv6 forwarding
+service integrated-vtysh-config
+!
+interface eth0
+ description to-agg-lon
+ ip address 10.0.0.3/31
+ ip ospf area 0
+ ip ospf network point-to-point
+exit
+!
+interface eth1
+ description to-edge-lon
+ ip address 10.0.0.4/31
+ ip ospf area 0
+ ip ospf network point-to-point
+exit
+!
+interface lo
+ ip address 10.255.0.3/32
+ ip ospf area 0
+ ip ospf passive
+exit
+!
+router ospf
+ ospf router-id 10.255.0.3
+exit
+!
+end

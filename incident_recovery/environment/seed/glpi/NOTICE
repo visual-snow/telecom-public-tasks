@@ -1,0 +1,16 @@
+Third-party notice: GLPI seed dump
+==================================
+
+glpi_seed.sql is a mariadb-dump of a GLPI instance that make_dump.sh builds,
+seeds, and exports. It therefore carries GLPI's own schema, default dropdowns,
+notification templates, dashboards, and translations alongside the NOC records
+authored for this world.
+
+  Upstream: https://github.com/glpi-project/glpi
+  Version:  GLPI 10.0.26
+  Licence:  GNU General Public License v3.0
+
+Regenerate with make_dump.sh rather than editing the dump; an edit here is
+overwritten by the next export. This repository is MIT licensed; that licence
+covers the work authored here and does not extend to the GLPI-derived content
+in the dump, which remains under the GPL-3.0 as received.

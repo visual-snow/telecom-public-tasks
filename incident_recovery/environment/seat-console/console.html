@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NOC seat — the ghost change</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; display: flex; flex-direction: column; color: #e5e7eb; background: #111318;
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button { border: 1px solid #3b414c; border-radius: 6px; padding: .55rem .85rem;
+      color: #e5e7eb; background: #252a33; font: inherit; cursor: pointer; }
+    button:hover:not(:disabled) { background: #303744; }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    button.primary { border-color: #237a45; background: #176437; font-weight: 700; }
+    button.danger { border-color: #823f3f; background: #632c2c; }
+    button:focus-visible, a:focus-visible, #recovery-title:focus-visible, #ended-title:focus-visible { outline: 3px solid #7db5ff; outline-offset: 2px; }
+    header { display: flex; align-items: center; gap: 1rem; min-height: 58px; padding: .6rem 1rem;
+      border-bottom: 1px solid #303540; background: #1a1e25; }
+    .brand { font-weight: 750; white-space: nowrap; }
+    nav { display: flex; gap: .35rem; }
+    nav button[aria-selected="true"] { border-color: #657080; background: #353c48; }
+    .statusbar { display: flex; align-items: center; gap: .7rem; margin-left: auto; }
+    #timer { min-width: 5.5rem; padding: .45rem .65rem; border-radius: 6px; background: #0f1115;
+      font: 700 1rem ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+    #phase { color: #aeb6c3; text-transform: capitalize; }
+    #controls { display: flex; gap: .4rem; }
+    #notice { min-height: 2rem; padding: .4rem 1rem; color: #f0c47d; background: #191d23;
+      border-bottom: 1px solid #303540; }
+    main { position: relative; flex: 1; min-height: 0; }
+    .view { position: absolute; inset: 0; display: none; }
+    .view.active { display: block; }
+    iframe { width: 100%; height: 100%; border: 0; background: white; }
+    #brief { overflow: auto; }
+    .brief { max-width: 780px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .brief h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+    .brief .meta { margin: 0 0 1.5rem; color: #929baa; }
+    .handover { border-left: 3px solid #e5a93c; padding: .8rem 1rem; background: #1c2027; }
+    .instructions { padding: 1rem; border: 1px solid #303540; border-radius: 8px; background: #171a20;
+      white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .systems { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; margin: 1rem 0; }
+    .systems div { padding: .75rem; border: 1px solid #303540; border-radius: 8px; background: #171a20; }
+    .systems b { display: block; }
+    .systems small { color: #929baa; }
+    #ended { position: absolute; inset: 0; z-index: 5; display: none; place-items: center; background: #111318; }
+    #ended.visible { display: grid; }
+    #ended .card { padding: 2rem 2.5rem; border: 1px solid #3b414c; border-radius: 10px;
+      background: #1a1e25; text-align: center; }
+    #recovery { place-items: center; background: #111318; }
+    #recovery.active { display: grid; }
+    #recovery .card { max-width: 34rem; padding: 2rem 2.5rem; border: 1px solid #823f3f;
+      border-radius: 10px; background: #1a1e25; text-align: center; }
+    body.recovery header, body.recovery > #notice { display: none; }
+    @media (max-width: 900px) {
+      header { align-items: flex-start; flex-wrap: wrap; }
+      nav { order: 3; width: 100%; overflow-x: auto; }
+      .statusbar { margin-left: 0; }
+      #controls { order: 4; width: 100%; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">NOC seat</div>
+    <nav aria-label="Seat applications" role="tablist">
+      <button type="button" role="tab" data-view="brief" aria-selected="true">Brief</button>
+      <button type="button" role="tab" data-view="zabbix" disabled>Alarms</button>
+      <button type="button" role="tab" data-view="glpi" disabled>Tickets</button>
+      <button type="button" role="tab" data-view="mattermost" disabled>War room</button>
+      <button type="button" role="tab" data-view="terminal" disabled>Terminal</button>
+    </nav>
+    <div class="statusbar">
+      <span id="phase">Loading</span>
+      <span id="timer" aria-label="Active time remaining">--:--</span>
+    </div>
+    <div id="controls" aria-label="Session controls">
+      <button type="button" class="primary" data-action="start">Start</button>
+      <button type="button" data-action="pause" hidden>Pause</button>
+      <button type="button" class="primary" data-action="resume" hidden>Resume</button>
+      <button type="button" class="primary" data-action="submit" hidden>Submit</button>
+      <button type="button" class="danger" data-action="abandon" hidden>Abandon</button>
+    </div>
+  </header>
+  <div id="notice" aria-live="polite">Connecting to the human seat…</div>
+
+  <main>
+    <section id="brief" class="view active" role="tabpanel">
+      <div class="brief">
+        <h1>Shift brief</h1>
+        <p class="meta">day seat · @agent · London metro IP backbone NOC</p>
+        <p class="handover">“The #noc-war-room just lit up with a multi-alarm event and enterprise VPN customers are complaining. You have the seat; take it from here.”</p>
+        <div class="instructions">You are the on-shift transport engineer. Use the GLPI knowledge base and current operational records for policy, topology, troubleshooting, communications, and maintenance guidance.
+
+Work the incident end to end: understand the alarms, scope the impact, localize and diagnose on the routers, coordinate in the war room, follow the change process, apply the fix, verify the network is healthy, and close the P1 in GLPI with a root-cause writeup. Then submit the shift here.</div>
+        <div class="systems">
+          <div><b>Alarms</b>Zabbix Problems <small>Session opens automatically</small></div>
+          <div><b>Tickets</b>GLPI <small>Session opens automatically</small></div>
+          <div><b>War room</b>Mattermost <small>Session opens automatically</small></div>
+          <div><b>Terminal</b>Workstation <small>ssh dist-lon → vtysh</small></div>
+        </div>
+        <p>Reading time is free. Start when you are ready; operational apps do not load before then.</p>
+      </div>
+    </section>
+    <section id="zabbix" class="view" role="tabpanel"><iframe title="Zabbix alarms" sandbox="allow-downloads allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" data-src="http://zabbix.seat.localhost:9080/_seat_bootstrap"></iframe></section>
+    <section id="glpi" class="view" role="tabpanel"><iframe title="GLPI tickets" sandbox="allow-downloads allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" data-src="http://glpi.seat.localhost:9080/_seat_bootstrap"></iframe></section>
+    <section id="mattermost" class="view" role="tabpanel"><iframe title="Mattermost war room" sandbox="allow-downloads allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" data-src="http://mattermost.seat.localhost:9080/_seat_bootstrap"></iframe></section>
+    <section id="terminal" class="view" role="tabpanel"><iframe title="Workstation terminal" sandbox="allow-downloads allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" data-src="http://terminal.seat.localhost:9080/"></iframe></section>
+    <section id="recovery" class="view" role="alert" aria-live="assertive"><div class="card"><h1 id="recovery-title" tabindex="-1">Application unavailable</h1><p id="recovery-message">The seat could not open this application.</p><button type="button" id="recovery-retry">Retry</button></div></section>
+    <section id="ended" aria-live="polite"><div class="card"><h1 id="ended-title" tabindex="-1">Shift ended</h1><p id="ended-reason"></p></div></section>
+  </main>
+
+  <script>
+    const views = [...document.querySelectorAll(".view")];
+    const tabs = [...document.querySelectorAll("nav [data-view]")];
+    const buttons = Object.fromEntries([...document.querySelectorAll("[data-action]")].map(button => [button.dataset.action, button]));
+    let state = null;
+    let conflictNotice = null;
+    let sessionSync = null;
+    let visibilitySyncing = false;
+    let visibilityGeneration = 0;
+
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    }
+
+    function show(name) {
+      if (!["brief", "recovery"].includes(name) && (!state || !state.ready || state.phase !== "running")) name = "brief";
+      if (!["brief", "recovery"].includes(name) && !document.hidden) loadFrame(name);
+      views.forEach(view => view.classList.toggle("active", view.id === name));
+      tabs.forEach(tab => tab.setAttribute("aria-selected", String(tab.dataset.view === name)));
+    }
+
+    function loadFrame(name) {
+      const frame = document.querySelector(`#${name} iframe[data-src]`);
+      if (frame && !frame.hasAttribute("src")) frame.src = frame.dataset.src.replace("HOST", location.hostname);
+    }
+
+    function unloadFrames() {
+      document.querySelectorAll("iframe[data-src]").forEach(frame => frame.removeAttribute("src"));
+    }
+
+    function setFramesInert(inert) {
+      document.querySelectorAll("iframe[data-src]").forEach(frame => { frame.inert = inert; });
+    }
+
+    function recover(message) {
+      const enteringRecovery = !document.getElementById("recovery").classList.contains("active");
+      state = null;
+      conflictNotice = null;
+      unloadFrames();
+      tabs.forEach(tab => { if (tab.dataset.view !== "brief") tab.disabled = true; });
+      Object.values(buttons).forEach(button => { button.hidden = true; });
+      document.getElementById("phase").textContent = "unavailable";
+      document.getElementById("timer").textContent = "--:--";
+      document.getElementById("notice").textContent = message;
+      document.getElementById("recovery-message").textContent = message;
+      show("recovery");
+      if (enteringRecovery) document.getElementById("recovery-title").focus();
+    }
+
+    function render(next) {
+      const previousPhase = state && state.phase;
+      const recoveryHadFocus = document.getElementById("recovery").contains(document.activeElement);
+      if (conflictNotice && (
+        conflictNotice.phase !== next.phase || conflictNotice.canSubmit !== next.can_submit
+      )) conflictNotice = null;
+      if (!next.ready) {
+        recover("The evaluation seat is not ready. Applications are blocked while it recovers.");
+        return;
+      }
+      state = next;
+      document.getElementById("phase").textContent = next.phase;
+      document.getElementById("timer").textContent = formatTime(next.remaining_s);
+      const running = next.ready && next.phase === "running";
+      tabs.forEach(tab => { if (tab.dataset.view !== "brief") tab.disabled = !running; });
+      buttons.start.hidden = next.phase !== "brief";
+      buttons.start.disabled = !next.ready;
+      buttons.pause.hidden = !running;
+      buttons.resume.hidden = next.phase !== "paused";
+      buttons.submit.hidden = !running;
+      buttons.abandon.hidden = !["running", "paused"].includes(next.phase);
+      setFramesInert(!running || document.hidden || visibilitySyncing);
+      if (running) {
+        document.getElementById("notice").textContent = next.can_submit
+          ? "The bound incident ticket is closed. Submit when your work is complete."
+          : "Session running. Submit stays available and will explain if the ticket gate is still closed.";
+        if (previousPhase !== "running") {
+          show("zabbix");
+        } else if (!document.hidden && !visibilitySyncing) {
+          const selected = tabs.find(tab => tab.getAttribute("aria-selected") === "true" && !tab.disabled);
+          loadFrame(selected ? selected.dataset.view : "zabbix");
+        }
+      } else {
+        unloadFrames();
+        show("brief");
+        document.getElementById("notice").textContent = next.phase === "paused"
+          ? "Session paused. Active time is stopped; real incident time continues."
+          : "Read the brief, then start when ready.";
+      }
+      if (conflictNotice) document.getElementById("notice").textContent = conflictNotice.message;
+      const ended = next.phase === "ended";
+      document.getElementById("ended").classList.toggle("visible", ended);
+      if (ended) {
+        const labels = { submitted: "Shift submitted", abandoned: "Shift abandoned", timeout: "Active-time limit reached", infrastructure_failure: "Episode invalidated" };
+        document.getElementById("ended-title").textContent = labels[next.end_reason] || "Shift ended";
+        document.getElementById("ended-reason").textContent = next.end_reason === "infrastructure_failure"
+          ? "This attempt will not be scored. Please contact the evaluator."
+          : `Completion category: ${next.end_reason || "ended"}`;
+      }
+      if (recoveryHadFocus) {
+        const focusTarget = ended
+          ? document.getElementById("ended-title")
+          : tabs.find(tab => tab.getAttribute("aria-selected") === "true" && !tab.disabled);
+        if (focusTarget) focusTarget.focus();
+      }
+    }
+
+    async function syncSession() {
+      if (sessionSync) return sessionSync;
+      const request = (async () => {
+        const response = await fetch("/api/session", { cache: "no-store" });
+        if (!response.ok) throw new Error("Session service unavailable");
+        render(await response.json());
+      })();
+      sessionSync = request;
+      try {
+        return await request;
+      } finally {
+        if (sessionSync === request) sessionSync = null;
+      }
+    }
+
+    async function refresh() {
+      try {
+        await syncSession();
+      } catch (error) {
+        recover(error.message);
+      } finally {
+        setTimeout(refresh, 1000);
+      }
+    }
+
+    async function act(action) {
+      if (["submit", "abandon"].includes(action) && !confirm(`Confirm ${action}? This ends the shift.`)) return;
+      const blocksApps = ["pause", "submit", "abandon"].includes(action);
+      if (blocksApps) setFramesInert(true);
+      conflictNotice = null;
+      try {
+        const response = await fetch("/api/session/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action })
+        });
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          throw new Error("Session service returned an invalid response");
+        }
+        if (!payload || typeof payload !== "object") throw new Error("Session service returned an invalid response");
+        if (!response.ok) {
+          const message = typeof payload.error === "string" ? payload.error : "Action refused";
+          if (response.status === 409) {
+            if (blocksApps) setFramesInert(!state || state.phase !== "running" || document.hidden || visibilitySyncing);
+            conflictNotice = { message, phase: state && state.phase, canSubmit: state && state.can_submit };
+            document.getElementById("notice").textContent = message;
+            return;
+          }
+          recover(message);
+          return;
+        }
+        render(payload);
+      } catch (error) {
+        recover(error.message);
+      }
+    }
+
+    document.addEventListener("visibilitychange", async () => {
+      const generation = ++visibilityGeneration;
+      visibilitySyncing = true;
+      setFramesInert(true);
+      if (document.hidden) return;
+      const pending = sessionSync;
+      if (pending) {
+        try { await pending; } catch (error) { /* fresh sync below owns recovery */ }
+      }
+      if (document.hidden || generation !== visibilityGeneration) return;
+      if (sessionSync === pending) sessionSync = null;
+      try {
+        await syncSession();
+      } catch (error) {
+        if (document.hidden || generation !== visibilityGeneration) return;
+        recover(error.message);
+        visibilitySyncing = false;
+        return;
+      }
+      if (document.hidden || generation !== visibilityGeneration) return;
+      visibilitySyncing = false;
+      if (state && state.ready && state.phase === "running") {
+        const selected = tabs.find(tab => tab.getAttribute("aria-selected") === "true" && !tab.disabled);
+        loadFrame(selected ? selected.dataset.view : "zabbix");
+        setFramesInert(false);
+      }
+    });
+    tabs.forEach(tab => tab.addEventListener("click", () => show(tab.dataset.view)));
+    Object.entries(buttons).forEach(([action, button]) => button.addEventListener("click", () => act(action)));
+    const recoveryApp = new URLSearchParams(location.search).get("recovery");
+    if (recoveryApp) {
+      document.body.classList.add("recovery");
+      const labels = { zabbix: "Alarms", glpi: "Tickets", mattermost: "War room", terminal: "Terminal" };
+      recover(`${labels[recoveryApp] || "Application"} could not open without exposing an unsafe login or error page.`);
+      const recoveryFrame = labels[recoveryApp] && document.querySelector(`#${recoveryApp} iframe[data-src]`);
+      document.getElementById("recovery-retry").addEventListener("click", () => {
+        if (recoveryFrame) location.replace(recoveryFrame.dataset.src);
+      });
+    } else {
+      document.getElementById("recovery-retry").hidden = true;
+      refresh();
+    }
+  </script>
+</body>
+</html>

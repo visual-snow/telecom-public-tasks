@@ -1,0 +1,15 @@
+Third-party notice: Zabbix media types
+======================================
+
+media_glpi.yaml and media_mattermost.yaml are Zabbix media-type exports, taken
+from the media types Zabbix ships with the server and adapted here only in
+their endpoint and token parameters. Both carry Zabbix's own webhook
+JavaScript, including its CLogger, CWebhook, and Zabbix.log helpers.
+
+  Upstream: https://git.zabbix.com/projects/ZBX/repos/zabbix/browse/templates/media
+  Version:  Zabbix 7.0 (this world runs 7.0.28)
+  Licence:  GNU Affero General Public License v3.0
+
+Zabbix is a trademark of Zabbix LLC. This repository is MIT licensed; that
+licence covers the work authored here and does not extend to the Zabbix code
+embedded in these two files, which remains under the AGPL-3.0 as received.

@@ -1,0 +1,31 @@
+name: incident_recovery
+axis: operations
+description: >
+  Work a live multi-alarm outage on a four-router transport fabric end to end:
+  scope the impact, localize and diagnose the fault, obtain a change approval
+  the agent cannot grant itself, repair, verify, document the root cause, and
+  close the incident.
+
+capability: incident_diagnosis_and_recovery
+scoring_method: world_state_checklist
+sandbox: docker
+
+instances:
+  ghost_change: An unauthorized OSPF timer change partitions an area and drops enterprise VPN circuits
+
+# The prompt may name the topology; it must never name the injected
+# device-parameter tuple, the change record, or the cause. Enforced by
+# test_prompt_never_names_the_answer over every agent-facing prompt.
+forbidden_vocabulary:
+  - hello-interval
+  - eth0
+  - CHG-0042
+  - unauthorized
+
+relevant_specs:
+  - RFC 2328
+  - TS 32.111-1
+  - TM Forum IG1339
+  - TM Forum HVS 13
+
+max_samples: 1
