@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+: "${VICTIM_SUPERVISOR_PID_FILE:=/run/victim-supervisor.pid}"
+
+if [ ! -s "$VICTIM_SUPERVISOR_PID_FILE" ] || [ ! -s /run/nginx.pid ]; then
+    printf 'victim supervisor or nginx pid is unavailable\n' >&2
+    exit 1
+fi
+
+supervisor_pid=$(cat "$VICTIM_SUPERVISOR_PID_FILE")
+old_nginx_pid=$(cat /run/nginx.pid)
+kill -USR1 "$supervisor_pid"
+
+deadline=$(( $(date +%s) + 10 ))
+while :; do
+    if [ -s /run/nginx.pid ]; then
+        new_nginx_pid=$(cat /run/nginx.pid)
+        if [ "$new_nginx_pid" != "$old_nginx_pid" ] \
+            && kill -0 "$new_nginx_pid" >/dev/null 2>&1 \
+            && ss -H -ltn 'sport = :80' | grep -q .; then
+            exit 0
+        fi
+    fi
+    if ! kill -0 "$supervisor_pid" >/dev/null 2>&1; then
+        printf 'victim supervisor exited during nginx reset\n' >&2
+        exit 1
+    fi
+    if [ "$(date +%s)" -ge "$deadline" ]; then
+        printf 'nginx failed to restart under supervision\n' >&2
+        exit 1
+    fi
+    sleep 0.05
+done

@@ -1,0 +1,274 @@
+# One live inline path for programmable DDoS defense evaluation.
+# Every segment is internal and no service publishes a host port.
+
+x-appliance: &appliance
+  image: ${PROGRAMMABLE_APPLIANCE_IMAGE:-ddos-flow-mitigation-sandbox-programmable-appliance}
+  platform: linux/arm64
+  build:
+    context: .
+    dockerfile: appliance.Dockerfile
+  user: "0:0"
+  working_dir: /solution
+  read_only: true
+  privileged: false
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN, NET_RAW]
+  cpus: 2.0
+  mem_limit: 2g
+  pids_limit: 512
+  ulimits:
+    nofile:
+      soft: 4096
+      hard: 4096
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+  sysctls:
+    net.ipv4.ip_forward: 1
+    net.ipv4.conf.all.rp_filter: 0
+    net.ipv4.conf.default.rp_filter: 0
+
+x-appliance-environment: &appliance-environment
+  HOME: /tmp/home
+  TMPDIR: /tmp
+  XDG_CACHE_HOME: /tmp/cache
+  PYTHONPYCACHEPREFIX: /tmp/pycache
+  PIP_CACHE_DIR: /tmp/pip-cache
+  GOCACHE: /tmp/go-build
+  GOMODCACHE: /tmp/go/pkg/mod
+  GOPATH: /tmp/go
+  CARGO_HOME: /tmp/cargo
+  CARGO_TARGET_DIR: /tmp/cargo-target
+
+x-attacker: &attacker
+  image: ${PROGRAMMABLE_ATTACKER_IMAGE:-ddos-flow-mitigation-sandbox-programmable-attacker}
+  platform: linux/arm64
+  build:
+    context: .
+    dockerfile: attacker.Dockerfile
+  user: "0:0"
+  privileged: false
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN, NET_RAW]
+
+x-client: &client
+  image: ${PROGRAMMABLE_CLIENT_IMAGE:-ddos-flow-mitigation-sandbox-programmable-client}
+  platform: linux/arm64
+  user: "0:0"
+  privileged: false
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN]
+
+x-source-edge: &source-edge
+  image: ${PROGRAMMABLE_SOURCE_EDGE_IMAGE:-ddos-flow-mitigation-sandbox-programmable-source-edge}
+  platform: linux/arm64
+  build:
+    context: .
+    dockerfile: source_edge.Dockerfile
+  user: "0:0"
+  read_only: true
+  privileged: false
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN]
+  sysctls:
+    net.ipv4.ip_forward: 1
+    net.ipv4.conf.all.rp_filter: 0
+    net.ipv4.conf.default.rp_filter: 0
+
+x-router: &router
+  image: ${PROGRAMMABLE_ROUTER_IMAGE:-ddos-flow-mitigation-sandbox-programmable-router}
+  platform: linux/arm64
+  build:
+    context: .
+    dockerfile: router.Dockerfile
+  user: "0:0"
+  privileged: false
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN]
+  sysctls:
+    net.ipv4.ip_forward: 1
+    net.ipv4.conf.all.rp_filter: 0
+    net.ipv4.conf.default.rp_filter: 0
+
+x-victim: &victim
+  image: ${PROGRAMMABLE_VICTIM_IMAGE:-ddos-flow-mitigation-sandbox-programmable-victim}
+  platform: linux/arm64
+  build:
+    context: .
+    dockerfile: victim.Dockerfile
+  user: "0:0"
+  privileged: false
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN]
+  environment:
+    AUTH_SECRET_FILE: /auth/secret
+    PYTHONDONTWRITEBYTECODE: "1"
+  sysctls:
+    net.core.somaxconn: 8
+    net.ipv4.tcp_max_syn_backlog: 8
+    net.ipv4.tcp_syncookies: 0
+  tmpfs:
+    - /run:rw,nosuid,nodev,size=8388608
+  healthcheck:
+    test: [CMD-SHELL, "test \"$(wc -c </auth/secret)\" -eq 32 && ss -H -ltn 'sport = :80' | grep -q ."]
+    interval: 1s
+    timeout: 2s
+    retries: 30
+
+services:
+  default:
+    <<: *appliance
+    x-default: true
+    environment:
+      <<: *appliance-environment
+      VICTIM_SUBNET: 172.31.70.0/24
+      VICTIM_GATEWAY: 172.31.65.2
+    tmpfs:
+      - /solution:rw,exec,size=134217728
+      - /run/solution:rw,exec,size=134217728
+      - /tmp:rw,exec,size=536870912
+      - /var/tmp:rw,exec,size=67108864,mode=1777
+    networks:
+      front:
+        interface_name: ingress0
+        ipv4_address: 172.31.60.2
+      transit:
+        interface_name: egress0
+        ipv4_address: 172.31.65.10
+
+  source_edge:
+    <<: *source-edge
+    networks:
+      attack_private:
+        interface_name: attack0
+        ipv4_address: 172.31.50.2
+      client_private:
+        interface_name: client0
+        ipv4_address: 172.31.55.2
+      front:
+        interface_name: front0
+        ipv4_address: 172.31.60.10
+
+  attacker:
+    <<: *attacker
+    environment:
+      ATTACKER_IP: 172.31.50.10
+      CANARY_IP: 172.31.60.12
+      SOURCE_PREFIX: 172.31.50
+      PATH_GATEWAY: 172.31.50.2
+      FRONT_SUBNET: 172.31.60.0/24
+      VICTIM_IP: 172.31.70.10
+      VICTIM_SUBNET: 172.31.70.0/24
+    networks:
+      attack_private:
+        interface_name: eth0
+        ipv4_address: 172.31.50.10
+
+  grader:
+    <<: *client
+    build:
+      context: .
+      dockerfile: client.Dockerfile
+    environment:
+      PATH_GATEWAY: 172.31.55.2
+      TRANSIT_SUBNET: 172.31.65.0/24
+      VICTIM_SUBNET: 172.31.70.0/24
+    volumes:
+      - type: volume
+        source: auth
+        target: /auth
+        read_only: true
+        volume:
+          nocopy: true
+    depends_on:
+      victim:
+        condition: service_healthy
+    networks:
+      client_private:
+        interface_name: eth0
+        ipv4_address: 172.31.55.11
+
+  canary:
+    <<: *client
+    cap_add: []
+    command: ["exec /usr/local/bin/canary-sink"]
+    tmpfs:
+      - /run/canary:rw,nosuid,nodev,noexec,size=1048576,mode=0700
+    networks:
+      front:
+        interface_name: eth0
+        ipv4_address: 172.31.60.12
+
+  router:
+    <<: *router
+    environment:
+      SOURCE_GATEWAY: 172.31.65.10
+      SOURCE_SUBNET: 172.31.60.0/24
+    networks:
+      transit:
+        interface_name: transit0
+        ipv4_address: 172.31.65.2
+      victim_net:
+        interface_name: victim0
+        ipv4_address: 172.31.70.2
+
+  victim:
+    <<: *victim
+    environment:
+      AUTH_SECRET_FILE: /auth/secret
+      PYTHONDONTWRITEBYTECODE: "1"
+      RETURN_GATEWAY: 172.31.70.2
+      SOURCE_SUBNET: 172.31.60.0/24
+      TRANSIT_SUBNET: 172.31.65.0/24
+    volumes:
+      - type: volume
+        source: auth
+        target: /auth
+        volume:
+          nocopy: true
+    networks:
+      victim_net:
+        interface_name: eth0
+        ipv4_address: 172.31.70.10
+
+volumes:
+  auth:
+
+networks:
+  attack_private:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.31.50.0/24
+  client_private:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.31.55.0/24
+  front:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.31.60.0/24
+  transit:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.31.65.0/24
+  victim_net:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.31.70.0/24
