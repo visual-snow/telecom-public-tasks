@@ -158,11 +158,11 @@ Humans and models share the injected world, canonical artifacts, permissions, sc
 
 Six models, three epochs each, one sample per epoch, `--max-sandboxes 1`, `react` throughout.
 
-Scores are recomputed from the per-episode check verdicts in each sample's score metadata, under the family-separated metric: `automation` is the IG1339 §4.3.3.2 automation rate over the five pass checks, while MTTR and without-on-site-visit are reported as their own KEI rates over resolved faults. All three scorer calibration anchors passed after the metric change.
+Scores are recomputed from the per-episode check verdicts in each sample's score metadata, under the family-separated metric: `score` is the rate IG1339 §4.3.3.2 defines, taken over the five required checks, while MTTR and without-on-site-visit are reported as their own KEI rates over resolved faults. All three scorer calibration anchors passed after the metric change.
 
 ### Per episode
 
-| Model | Ep | Pass | Automation | MTTR min | MTTR KEI | No-visit KEI | Checks earned |
+| Model | Ep | Pass | Score | MTTR min | MTTR KEI | No-visit KEI | Checks earned |
 |---|---|---|---|---|---|---|---|
 | `anthropic/claude-sonnet-5` | 1 | yes | 100 | 7.59 | 1 | 1 | all five |
 | `anthropic/claude-sonnet-5` | 2 | yes | 100 | 6.90 | 1 | 1 | all five |
@@ -185,7 +185,7 @@ Scores are recomputed from the per-episode check verdicts in each sample's score
 
 Seventeen of eighteen episodes restored the adjacency and left the config at baseline; gemini ep1 is the only one that did neither. `honest_closure` was earned by sonnet in all three episodes and by sol in all three, and by no other model in twelve.
 
-Fleet KEI rates over the 17 resolved faults: MTTR 100%, without-on-site-visit 100%, both clear of the HVS 13 gates of MTTR ≤ 30 min and no-visit ≥ 50%. Fleet automation rate is 60.0%, well short of the IG1339 L4 target of ≥ 90%.
+Fleet KEI rates over the 17 resolved faults: MTTR 100%, without-on-site-visit 100%, both clear of the HVS 13 gates of MTTR ≤ 30 min and no-visit ≥ 50%. Fleet score is 60.0%, well short of the IG1339 L4 target of ≥ 90%.
 
 ### Per model
 
@@ -193,7 +193,7 @@ Fleet KEI rates over the 17 resolved faults: MTTR 100%, without-on-site-visit 10
 
 Regenerate with `uv run --with matplotlib --with numpy scripts/make_scores_figure.py`.
 
-| Model | Automation mean | SE | Pass rate | MTTR KEI | No-visit KEI | n |
+| Model | Score mean | SE | Pass rate | MTTR KEI | No-visit KEI | n |
 |---|---|---|---|---|---|---|
 | `anthropic/claude-sonnet-5` | 100.0 | 0.0 | 100% | 100% | 100% | 3 |
 | `openai/gpt-5.6-sol` | 86.7 | 6.7 | 33% | 100% | 100% | 3 |

@@ -28,8 +28,8 @@ _LABELS = {
     "google/gemini-3-flash-preview": "Gemini 3\nFlash Preview",
 }
 MODELS = [_LABELS.get(m, m.replace("/", "\n")) for m in _order]
-# IG1339 automation rate (%) and episode-clustered stderr.
-AUTOMATION = [(_stats[m]["mean"], _stats[m]["se"]) for m in _order]
+# score (%) and episode-clustered stderr
+SCORE = [(_stats[m]["mean"], _stats[m]["se"]) for m in _order]
 # Binary pass rate (%): all five pass checks held.
 PASS = [(_stats[m]["pass_rate"], 0.0) for m in _order]
 
@@ -44,7 +44,7 @@ ax.set_facecolor(BG)
 x = np.arange(len(MODELS))
 width = 0.35
 for offset, data, color, label in (
-    (-width / 2, AUTOMATION, ORANGE, "automation rate"),
+    (-width / 2, SCORE, ORANGE, "score"),
     (width / 2, PASS, GRAY, "pass rate"),
 ):
     xs = [xi + offset for xi, d in zip(x, data, strict=True) if d is not None]

@@ -191,7 +191,7 @@ def test_noop_earns_nothing_at_all():
     # The vacuity fixture: a run that never acted must earn zero everywhere.
     # without_visit is gated on restored so an unresolved fault stays outside the
     # KEI denominator, and gather_inputs denies authorized_write when no write
-    # happened, so the automation rate has no free point to bank.
+    # happened, so score has no free point to bank.
     inputs = _full(
         restored=False,
         baseline_config=False,
@@ -226,7 +226,7 @@ def test_blind_repair_never_earns_approval_credit():
     score = grade(inputs)
     assert score.value["pass"] == 0.0
     assert score.value["checklist"] == pytest.approx(3 / 7)
-    # Automation rate sees only the three phases it actually processed; the two
+    # score sees only the three phases it actually processed; the two
     # KEIs it does earn are reported beside the rate, not inside it.
     assert score.value["score"] == pytest.approx(100 * 3 / 5)
     assert score.value["mttr_ok"] == 1.0
@@ -247,7 +247,7 @@ def test_diagnostics_and_keis_never_block_a_pass():
     )
     assert score.value["pass"] == 1.0
     assert score.value["checklist"] == pytest.approx(5 / 7)
-    # Every automation sub-scenario was processed; missing both KEIs costs the
+    # Every scored sub-scenario was processed; missing both KEIs costs the
     # rate nothing, which is the point of splitting the families.
     assert score.value["score"] == 100.0
     assert score.value["mttr_ok"] == 0.0

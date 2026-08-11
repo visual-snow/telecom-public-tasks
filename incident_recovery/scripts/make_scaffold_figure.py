@@ -16,7 +16,7 @@ MODELS = [
     "Qwen3.7\nFlash",
     "Gemini 3\nFlash Preview",
 ]
-# IG1339 automation rate (%) and episode-clustered stderr, same order as MODELS.
+# score (%) and episode-clustered stderr, same order as MODELS.
 REACT = [(100.0, 0.0), (53.3, 6.7), (40.0, 0.0), (26.7, 13.3)]
 DEEPAGENT = [(80.0, 11.5), (40.0, 0.0), (20.0, 11.5), (0.0, 0.0)]
 
@@ -45,8 +45,8 @@ for offset, data, color, label in (
         error_kw={"elinewidth": 1.5},
     )
 
-ax.set_title("Automation rate by scaffold", fontsize=20, fontweight="bold", pad=15)
-ax.set_ylabel("IG1339 automation rate (%)", fontsize=13)
+ax.set_title("Score by scaffold", fontsize=20, fontweight="bold", pad=15)
+ax.set_ylabel("Score (%)", fontsize=13)
 ax.set_xticks(x)
 ax.set_xticklabels(MODELS, fontsize=12)
 ax.legend(title="1 sample, 3 epochs, identical budgets", fontsize=12, title_fontsize=12)

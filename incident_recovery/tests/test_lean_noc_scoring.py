@@ -50,7 +50,7 @@ def test_noop_fails_with_nothing_earned():
     assert score.value["pass"] == 0.0
     # A run that never acted earns nothing anywhere. The only check still True is
     # without_visit, which is an absence of dispatch, not an achievement, so the
-    # KEI is gated on restored and reports 0.0 alongside a 0.0 automation rate.
+    # KEI is gated on restored and reports 0.0 alongside a 0.0 score.
     assert not any(v for name, v in checks.items() if name != "without_visit")
     assert score.value["score"] == 0.0
     assert score.value["without_visit"] == 0.0

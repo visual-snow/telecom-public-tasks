@@ -96,8 +96,8 @@ def ghost_change(
             "capability": "incident_diagnosis_and_recovery",
             "scenario": "TM Forum HVS 13 'IP Network - Trouble Shooting' "
             "(AN Implementation Guide, June 2025)",
-            "metrics": "score = IG1339 4.3.3.2 automation rate; "
-            "HVS 13 KEI rates over resolved faults",
+            "metrics": "score = required checks earned / 5, the rate IG1339 "
+            "4.3.3.2 defines; HVS 13 KEI rates over resolved faults",
             "normative_sources": [
                 "3GPP TS 32.600 5.1/4.2.1",
                 "3GPP TS 32.111-1",

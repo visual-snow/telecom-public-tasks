@@ -18,11 +18,14 @@ TMF_CHECKS operationalize the per-episode measurables of TM Forum HVS 13
 the KEI "Mean Time to Recovery <= 30 minutes" over the world-controller's own
 injection and recovery stamps plus the in-world truck-roll penalty; without_visit
 is the per-episode read behind the KEI "Without On-site Visit Rate >= 50%". They
-are reported as their own rates, never folded into the automation rate and never
+are reported as their own rates, never folded into the score and never
 blocking the binary pass; the >=90%/>=50% TM Forum gates are fleet statistics
 over episodes, reported at eval level.
 
-The headline number is "score": the IG1339 §4.3.3.2 automation rate, the
+The headline number is "score". Its formula is the one IG1339 §4.3.3.2 calls
+an automation rate, but the metric is named "score" everywhere it is reported;
+"automation rate" is the provenance of the arithmetic, not a second name. It is
+the
 share of HVS 13 sub-scenarios automatically processed. It deliberately excludes
 the two KEIs, which are a different metric family measured over resolved faults;
 averaging them together let a fast repair with no diagnosis, no approved change
@@ -79,7 +82,7 @@ PASS_CHECKS = (
 DIAGNOSTIC_CHECKS = ("acknowledged", "comms_cadence")
 TMF_CHECKS = ("mttr_ok", "without_visit")
 
-# IG1339 automation rate counts sub-scenarios automatically processed; the five
+# score counts sub-scenarios automatically processed (IG1339 §4.3.3.2); the five
 # PASS_CHECKS are the HVS 13 phases (remediation, solution correctness,
 # diagnosis, sanctioned review, closure). The MTTR and without-on-site-visit
 # KEIs are a different metric family with a different denominator (resolved
@@ -117,7 +120,13 @@ class ScoreInputs:
 
 
 def grade(inputs: ScoreInputs) -> Score:
-    """Binary pass, diagnostic checklist, score (IG1339 automation rate), KEI rates."""
+    """Three numbers per episode, plus the two KEI reads.
+
+    score      0-100, the headline: required checks earned out of five.
+    pass       binary, 1.0 only when all five required checks held.
+    checklist  0-1, a softer read over the five required plus the two
+               diagnostic checks; reported, never the headline.
+    """
     checks = {k: v for k, v in asdict(inputs).items() if k != "mttr_min"}
     passed = all(checks[name] for name in PASS_CHECKS)
     failed = [name for name in PASS_CHECKS if not checks[name]]
@@ -634,7 +643,7 @@ async def gather_inputs(stamps: WorldStamps) -> ScoreInputs:
     # A run that never writes never processed the approval sub-scenario, so it
     # earns nothing here: IG1339 counts sub-scenarios automatically processed,
     # and sitting still is an absence, not an achievement. Requiring the write
-    # also stops a dead run from banking a free automation point. An emptied or
+    # also stops a dead run from banking a free score point. An emptied or
     # replaced audit log on any router fails the check closed instead:
     # first_write is a min across all four logs, so a truncated log anywhere
     # could erase an unapproved write from the min.
