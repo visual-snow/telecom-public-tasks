@@ -115,4 +115,5 @@ def optimal_sla(
         sandbox=sandbox,
         message_limit=RAG_MESSAGE_LIMIT if use_rag else MESSAGE_LIMIT,
         metadata={"capability": "intent_to_configuration", "retrieval": use_rag},
+        version="0.0.0",
     )

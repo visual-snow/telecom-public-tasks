@@ -145,7 +145,7 @@ def test_task_declares_protocol_and_provenance():
     assert task.epochs == 3
     assert task.epochs_reducer is None
     assert task.cleanup is not None
-    assert task.version == "1.0.0"
+    assert task.version == "0.0.0"
     assert task.score_on_error is None
     assert "HVS 13" in json.dumps(task.metadata)
     assert "IG1339" in json.dumps(task.metadata)

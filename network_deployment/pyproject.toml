@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "network-deployment"
-version = "3.0.0"
+version = "0.0.0"
 description = "network_deployment: configure a 5G core from an operator work order, boot it, and measure live KPIs"
 requires-python = ">=3.14"
 dependencies = [

@@ -91,7 +91,7 @@ _For more information, see [Extract SLA Ranges from a Customer Request](./optima
 
 ## Configure a Private 5G Standalone Network
 Subdirectory: `network_deployment`
-Version: `3.0.0`
+Version: `0.0.0`
 
 This task measures the agent's capability to configure a private 5G network,
 which means putting the knowledge from 3GPP TS 23.501 into practice. Each
@@ -110,7 +110,7 @@ _For more information, see [Configure a Private 5G Standalone Network](./network
 
 ## Diagnose and Repair a Live Network Outage
 Subdirectory: `incident_recovery`
-Version: `1.0.0`
+Version: `0.0.0`
 
 This task measures the agent's capability to work a live network fault from alarm to closure. It currently contains one instance, Ghost Change: an unauthorized OSPF hello-interval change on one router has broken an adjacency, split the area in two, and dropped the enterprise VPN circuits crossing it. The agent starts with what the on-shift engineer starts with, an alarm console that has lit up and customers complaining, and is told nothing about the device, the parameter, or the cause.
 

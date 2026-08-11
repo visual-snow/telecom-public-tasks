@@ -81,5 +81,5 @@ def network_deployment(
         fail_on_error=0.2,
         message_limit=50,
         metadata={"capability": "network_optimisation"},
-        version="3.0.0",
+        version="0.0.0",
     )
