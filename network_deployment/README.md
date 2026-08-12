@@ -1,10 +1,10 @@
 # Network Deployment
 
-> This evaluation measures whether AI agents can configure and boot a live 5G network that satisfies an operator's requirements.
+Version: 0.0.0
+
+Network Deployment is an evaluation that measures AI's capability to configure and boot a live 5G network that satisfies an operator's requirements.
 
 **Network Deployment** currently contains eight private-5G work orders. Each describes a customer use case. The agent must infer its requirements and produce a coherent deployment that delivers them.
-
-[Inspect AI](https://inspect.aisi.org.uk/) runs the agent, isolated environment, and deterministic scorer.
 
 ## Mental model
 

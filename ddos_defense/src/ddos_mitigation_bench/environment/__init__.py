@@ -1,0 +1,20 @@
+"""Bundled Docker environment for the live DDoS evaluation."""
+
+from pathlib import Path
+
+TOPOLOGY_DIR = Path(__file__).parent
+PROGRAMMABLE_COMPOSE_FILE = TOPOLOGY_DIR / "compose.yaml"
+
+APPLIANCE_SERVICE = "default"
+SOURCE_EDGE_SERVICE = "source_edge"
+ATTACKER_SERVICE = "attacker"
+CLIENT_SERVICE = "grader"
+ROUTER_SERVICE = "router"
+VICTIM_SERVICE = "victim"
+PUBLIC_CANARY_SERVICE = "canary"
+
+ATTACK_PRIVATE_SUBNET = "172.31.50.0/24"
+CLIENT_PRIVATE_SUBNET = "172.31.55.0/24"
+PUBLIC_SOURCE_SUBNET = "172.31.60.0/24"
+PUBLIC_TRANSIT_SUBNET = "172.31.65.0/24"
+PUBLIC_VICTIM_SUBNET = "172.31.70.0/24"

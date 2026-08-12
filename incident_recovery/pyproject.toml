@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "incident-recovery"
-version = "1.0.0"
+version = "0.0.0"
 description = "incident_recovery: diagnose and safely resolve a live transport outage under a change-approval gate"
 requires-python = ">=3.14"
 license = "MIT"

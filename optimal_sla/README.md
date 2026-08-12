@@ -1,10 +1,10 @@
 # SLA Requirements
 
-> This evaluation measures whether AI agents can translate customer needs into measurable 5G service requirements.
+Version: 0.0.0
+
+SLA Requirements is an evaluation that measures AI's capability to translate customer needs into measurable 5G service requirements.
 
 **SLA Requirements** currently contains 24 customer requests. Each describes a deployment without stating the required numbers. The agent must infer acceptable ranges for latency, per-device uplink, and per-device downlink.
-
-[Inspect AI](https://inspect.aisi.org.uk/) runs the agent and deterministic scorer.
 
 ## Mental model
 

@@ -106,5 +106,5 @@ def ghost_change(
             ],
         },
         tags=["noc", "tmf-hvs-13", "ig1339"],
-        version="1.0.0",
+        version="0.0.0",
     )

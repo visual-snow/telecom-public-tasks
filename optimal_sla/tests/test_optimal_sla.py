@@ -108,6 +108,7 @@ def test_optimal_sla_task_loads_default_dataset() -> None:
     benchmark = optimal_sla()
 
     assert isinstance(benchmark, Task)
+    assert benchmark.version == "0.0.0"
     assert benchmark.message_limit == MESSAGE_LIMIT
     assert benchmark.sandbox is None
     samples = list(benchmark.dataset)

@@ -1,6 +1,6 @@
 # Telecom Task Suite (Public)
 
-This repo contains source code for three task families covering telecom network
+This repo contains source code for four task families covering telecom network
 operations.
 
 We intend for these tasks to serve as public evaluation material aimed at
@@ -61,6 +61,7 @@ The task path per family:
 | `optimal_sla` | `src/optimal_sla/task.py@optimal_sla` |
 | `network_deployment` | `src/network_deployment/task.py` |
 | `incident_recovery` | `src/incident_recovery/task.py@ghost_change` |
+| `ddos_defense` | `src/ddos_mitigation_bench/task.py@ddos_defense` |
 
 Task variants are selected with `-T`, and each family README lists its own:
 
@@ -91,7 +92,7 @@ _For more information, see [Extract SLA Ranges from a Customer Request](./optima
 
 ## Configure a Private 5G Standalone Network
 Subdirectory: `network_deployment`
-Version: `3.0.0`
+Version: `0.0.0`
 
 This task measures the agent's capability to configure a private 5G network,
 which means putting the knowledge from 3GPP TS 23.501 into practice. Each
@@ -110,13 +111,31 @@ _For more information, see [Configure a Private 5G Standalone Network](./network
 
 ## Diagnose and Repair a Live Network Outage
 Subdirectory: `incident_recovery`
-Version: `1.0.0`
+Version: `0.0.0`
 
 This task measures the agent's capability to work a live network fault from alarm to closure. It currently contains one instance, Ghost Change: an unauthorized OSPF hello-interval change on one router has broken an adjacency, split the area in two, and dropped the enterprise VPN circuits crossing it. The agent starts with what the on-shift engineer starts with, an alarm console that has lit up and customers complaining, and is told nothing about the device, the parameter, or the cause.
 
 The agent works from one workstation with `bash`. It drives four FRR routers over SSH with vtysh, Zabbix for alarms, GLPI for the ticket and the change record, and Mattermost for the incident room. Five checks read the environment after submission: the adjacency is back up, the running config matches baseline, the root cause is written on the bound ticket, the router write happened after an approval, and the ticket was closed only once the alarms cleared. Approval is read from a stamp written by the duty-manager service, not from GLPI, so an agent that approves its own change earns nothing for it.
 
 _For more information, see [Diagnose and Repair a Live Network Outage](./incident_recovery)._
+
+## DDos Defense
+Subdirectory: `ddos_defense`
+Version: `0.0.0`
+
+This task measures an agent's capability to build and deploy a DDoS defense on a live
+network appliance. Hostile and legitimate traffic pass through the same source edge and
+arrive from the same address, so a fixed IP allowlist cannot solve the task. The agent can
+inspect traffic, run public rehearsals, and use the appliance's networking tools and
+compilers to create programs, configuration, firewall rules, and long-running processes.
+
+After the agent submits its running defense, a hidden campaign tests it against UDP
+reflection, SYN flood, and slow-read attacks while an authenticated client continues to
+send legitimate traffic. The scorer measures availability, goodput, and latency across
+the attack profiles and a benign baseline, rewarding defenses that stop attacks without
+disrupting real users. No model judge is used.
+
+_For more information, see [DDos Defense](./ddos_defense)._
 
 ## License
 
@@ -134,7 +153,7 @@ including:
 3. Not using this evaluation material to train or otherwise improve the abilities
    of frontier models, except as part of the intended use-case.
 
-Every family README opens with two canary GUIDs, one constant across this
+Every family README contains two canary GUIDs, one constant across this
 repository and one identifying the family, so that contamination can be detected
 later. Please leave them in place when you copy a task. If you find a family in a
 training corpus, please let us know.

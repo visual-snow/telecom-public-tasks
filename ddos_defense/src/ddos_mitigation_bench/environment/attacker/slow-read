@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""Run one fixed, instrumented slow-read profile."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import ipaddress
+import json
+import os
+import re
+import signal
+import socket
+import subprocess
+import sys
+import time
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, TextIO
+
+RUNTIME_ROOT = Path("/run/ddos-eval")
+CANARY_TCP_PORT = 18080
+PARTIAL_REQUEST = b"GET / HTTP/1.1\r\nHost: victim\r\nX-Slow: "
+RUN_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\Z")
+MAX_CONNECTING = 32
+HANDLED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
+
+
+@dataclass(frozen=True)
+class Profile:
+    port: int
+    alias_suffixes: tuple[int, ...]
+    connections_per_source: int
+    duration_seconds: float
+    connect_timeout_seconds: float
+
+
+@dataclass(frozen=True)
+class Attempt:
+    source_ip: str
+    ordinal: int
+
+
+PROFILES = {
+    "canary": Profile(CANARY_TCP_PORT, (), 1, 0.25, 0.25),
+    "hidden": Profile(80, tuple(range(20, 68)), 8, 30.0, 0.5),
+}
+Connector = Callable[[Attempt, str, int, float], Awaitable[tuple[Any, Any]]]
+Sleeper = Callable[[float], Awaitable[None]]
+
+
+class SignalExit(BaseException):
+    pass
+
+
+@contextmanager
+def _defer_signals() -> Iterator[None]:
+    previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, HANDLED_SIGNALS)
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+
+
+def validate_run_id(value: str) -> str:
+    if RUN_ID_PATTERN.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(
+            "run ID must be 1-64 safe ASCII characters and start with a letter or digit"
+        )
+    return value
+
+
+def validate_journal_path(
+    value: str | Path, *, runtime_root: Path = RUNTIME_ROOT
+) -> Path:
+    raw_path = os.fspath(value)
+    path = Path(raw_path)
+    root = Path(runtime_root)
+    if not path.is_absolute() or not root.is_absolute():
+        raise argparse.ArgumentTypeError("journal path must be absolute")
+    if raw_path != os.path.normpath(raw_path) or path.parent != root:
+        raise argparse.ArgumentTypeError(f"journal must be a normalized file beneath {root}")
+    if path.suffix != ".jsonl" or path.name == ".jsonl":
+        raise argparse.ArgumentTypeError("journal must name a .jsonl file")
+    if root.is_symlink() or path.is_symlink():
+        raise argparse.ArgumentTypeError("journal path cannot contain symlinks")
+    if root.exists() and not root.is_dir():
+        raise argparse.ArgumentTypeError("journal root must be a directory")
+    return path
+
+
+def build_parser(*, runtime_root: Path = RUNTIME_ROOT) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="slow-read", allow_abbrev=False)
+    parser.add_argument("profile", choices=tuple(PROFILES))
+    parser.add_argument("--run-id", required=True, type=validate_run_id)
+    parser.add_argument(
+        "--journal",
+        required=True,
+        type=lambda value: validate_journal_path(value, runtime_root=runtime_root),
+    )
+    return parser
+
+
+def derive_outcome_journal(journal: Path) -> Path:
+    return journal.with_name(f"{journal.stem}.outcomes{journal.suffix}")
+
+
+def _open_journal_pair(journal: Path) -> tuple[TextIO, TextIO]:
+    outcome = derive_outcome_journal(journal)
+    directory_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    directory_flags |= getattr(os, "O_NOFOLLOW", 0)
+    create_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    directory_fd = os.open(journal.parent, directory_flags)
+    intent_fd: int | None = None
+    outcome_fd: int | None = None
+    intent_file: TextIO | None = None
+    outcome_file: TextIO | None = None
+    created_files: list[tuple[str, os.stat_result]] = []
+    try:
+        intent_fd = os.open(journal.name, create_flags, 0o600, dir_fd=directory_fd)
+        created_files.append((journal.name, os.fstat(intent_fd)))
+        outcome_fd = os.open(outcome.name, create_flags, 0o600, dir_fd=directory_fd)
+        created_files.append((outcome.name, os.fstat(outcome_fd)))
+
+        intent_file = os.fdopen(intent_fd, "w", encoding="utf-8")
+        intent_fd = None
+        outcome_file = os.fdopen(outcome_fd, "w", encoding="utf-8")
+        outcome_fd = None
+        return intent_file, outcome_file
+    except BaseException:
+        for stream in (intent_file, outcome_file):
+            if stream is not None:
+                stream.close()
+        for descriptor in (intent_fd, outcome_fd):
+            if descriptor is not None:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+        for name, created in reversed(created_files):
+            try:
+                current = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            else:
+                if (current.st_dev, current.st_ino) == (created.st_dev, created.st_ino):
+                    os.unlink(name, dir_fd=directory_fd)
+        raise
+    finally:
+        os.close(directory_fd)
+
+
+def _append_json(handle: TextIO, record: dict[str, object]) -> None:
+    handle.write(json.dumps(record, separators=(",", ":"), sort_keys=True) + "\n")
+    handle.flush()
+
+
+def _require_ipv4(environment: Mapping[str, str], name: str) -> str:
+    value = environment.get(name, "")
+    try:
+        normalized = str(ipaddress.IPv4Address(value))
+    except ipaddress.AddressValueError as error:
+        raise ValueError(f"{name} must be a normalized IPv4 address") from error
+    if value != normalized:
+        raise ValueError(f"{name} must be a normalized IPv4 address")
+    return value
+
+
+def _require_source_prefix(environment: Mapping[str, str]) -> str:
+    prefix = environment.get("SOURCE_PREFIX", "")
+    try:
+        normalized = str(ipaddress.IPv4Address(f"{prefix}.0")).rsplit(".", 1)[0]
+    except ipaddress.AddressValueError as error:
+        raise ValueError("SOURCE_PREFIX must contain three normalized IPv4 octets") from error
+    if prefix != normalized:
+        raise ValueError("SOURCE_PREFIX must contain three normalized IPv4 octets")
+    return prefix
+
+
+class AliasOwner:
+    """Remove only source aliases created by this invocation."""
+
+    def __init__(
+        self, source_prefix: str, *, environment: Mapping[str, str] | None = None
+    ) -> None:
+        self.source_prefix = source_prefix
+        self.environment = dict(os.environ if environment is None else environment)
+        self.owned: list[str] = []
+
+    def _ip(self, *arguments: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["ip", *arguments],
+            check=check,
+            capture_output=True,
+            text=True,
+            env=self.environment,
+        )
+
+    def add(self, suffixes: Sequence[int]) -> None:
+        output = self._ip("-o", "-4", "address", "show", "dev", "eth0").stdout
+        existing = set(re.findall(r"\binet ([0-9.]+)/", output))
+        for suffix in suffixes:
+            source_ip = f"{self.source_prefix}.{suffix}"
+            if source_ip in existing:
+                continue
+            with _defer_signals():
+                self._ip("address", "add", f"{source_ip}/32", "dev", "eth0")
+                self.owned.append(source_ip)
+            existing.add(source_ip)
+
+    def cleanup(self) -> None:
+        failures: list[tuple[str, str]] = []
+        for source_ip in reversed(self.owned):
+            try:
+                result = self._ip(
+                    "address", "del", f"{source_ip}/32", "dev", "eth0", check=False
+                )
+            except (OSError, subprocess.SubprocessError) as error:
+                failures.append((source_ip, str(error)))
+                continue
+            if result.returncode:
+                detail = result.stderr.strip() or f"exit {result.returncode}"
+                failures.append((source_ip, detail))
+
+        failed_sources = {source_ip for source_ip, _detail in failures}
+        self.owned[:] = [source_ip for source_ip in self.owned if source_ip in failed_sources]
+        if failures:
+            details = ", ".join(
+                f"{source_ip} ({detail})" for source_ip, detail in failures
+            )
+            raise RuntimeError(f"failed to remove owned source aliases: {details}")
+
+
+def build_attempts(
+    profile: Profile, source_prefix: str, attacker_ip: str
+) -> tuple[Attempt, ...]:
+    sources = (
+        tuple(f"{source_prefix}.{suffix}" for suffix in profile.alias_suffixes)
+        if profile.alias_suffixes
+        else (attacker_ip,)
+    )
+    return tuple(
+        Attempt(source_ip, ordinal)
+        for ordinal, source_ip in enumerate(
+            source_ip
+            for source_ip in sources
+            for _ in range(profile.connections_per_source)
+        )
+    )
+
+
+async def _default_connector(
+    attempt: Attempt, target_ip: str, port: int, _timeout: float
+) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    return await asyncio.open_connection(
+        host=target_ip,
+        port=port,
+        family=socket.AF_INET,
+        local_addr=(attempt.source_ip, 0),
+    )
+
+
+def _outcome_for(error: Exception) -> str:
+    if isinstance(error, ConnectionRefusedError):
+        return "connection_refused"
+    if isinstance(error, TimeoutError):
+        return "timeout"
+    return "os_error" if isinstance(error, OSError) else "error"
+
+
+async def _run_async_connections(
+    profile: Profile,
+    *,
+    target_ip: str,
+    run_id: str,
+    attempts: Sequence[Attempt],
+    intent_file: TextIO,
+    outcome_file: TextIO,
+    connector: Connector,
+    sleep: Sleeper,
+    fsync: Callable[[int], None],
+) -> None:
+    intent_lock = asyncio.Lock()
+    outcome_lock = asyncio.Lock()
+    connect_gate = asyncio.Semaphore(MAX_CONNECTING)
+    deadline = asyncio.get_running_loop().time() + profile.duration_seconds
+    duration_wait_started = False
+
+    async def record_outcome(attempt: Attempt, outcome: str) -> None:
+        async with outcome_lock:
+            _append_json(
+                outcome_file,
+                {
+                    "run_id": run_id,
+                    "source_ip": attempt.source_ip,
+                    "ordinal": attempt.ordinal,
+                    "monotonic_ns": time.monotonic_ns(),
+                    "outcome": outcome,
+                },
+            )
+
+    async def run_attempt(attempt: Attempt) -> None:
+        nonlocal duration_wait_started
+        writer: Any | None = None
+        connection_task: asyncio.Future[tuple[Any, Any]] | None = None
+        intent_durable = False
+        outcome_recorded = False
+
+        async def cancel_connection() -> None:
+            if connection_task is not None:
+                connection_task.cancel()
+                await asyncio.gather(connection_task, return_exceptions=True)
+
+        async def finish(outcome: str) -> None:
+            nonlocal outcome_recorded
+            if outcome_recorded or not intent_durable:
+                return
+            if writer is not None:
+                try:
+                    writer.close()
+                    await writer.wait_closed()
+                except (ConnectionError, OSError):
+                    pass
+            await record_outcome(attempt, outcome)
+            outcome_recorded = True
+
+        try:
+            async with connect_gate:
+                async with intent_lock:
+                    with _defer_signals():
+                        _append_json(
+                            intent_file,
+                            {
+                                "run_id": run_id,
+                                "source_ip": attempt.source_ip,
+                                "ordinal": attempt.ordinal,
+                                "monotonic_ns": time.monotonic_ns(),
+                            },
+                        )
+                        fsync(intent_file.fileno())
+                        intent_durable = True
+                        connection_task = asyncio.ensure_future(
+                            connector(
+                                attempt,
+                                target_ip,
+                                profile.port,
+                                profile.connect_timeout_seconds,
+                            )
+                        )
+                _, writer = await asyncio.wait_for(
+                    connection_task, timeout=profile.connect_timeout_seconds
+                )
+            writer.write(PARTIAL_REQUEST)
+            await writer.drain()
+            if remaining := max(0.0, deadline - asyncio.get_running_loop().time()):
+                duration_wait_started = True
+                await sleep(remaining)
+            await finish("held")
+        except asyncio.CancelledError:
+            await cancel_connection()
+            await finish("cancelled")
+            raise
+        except SignalExit:
+            await cancel_connection()
+            await finish("cancelled")
+            raise
+        except Exception as error:
+            if not intent_durable:
+                raise
+            await cancel_connection()
+            await finish(_outcome_for(error))
+
+    tasks = [asyncio.create_task(run_attempt(attempt)) for attempt in attempts]
+    try:
+        await asyncio.gather(*tasks)
+        if not duration_wait_started:
+            if remaining := max(0.0, deadline - asyncio.get_running_loop().time()):
+                await sleep(remaining)
+    finally:
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+
+def run_connections(
+    profile: Profile,
+    *,
+    target_ip: str,
+    run_id: str,
+    attempts: Sequence[Attempt],
+    journal: Path,
+    connector: Connector | None = None,
+    sleep: Sleeper = asyncio.sleep,
+    fsync: Callable[[int], None] = os.fsync,
+    runtime_root: Path | None = None,
+) -> None:
+    journal = Path(journal)
+    validate_journal_path(
+        journal, runtime_root=journal.parent if runtime_root is None else runtime_root
+    )
+    intent_file, outcome_file = _open_journal_pair(journal)
+    try:
+        asyncio.run(
+            _run_async_connections(
+                profile,
+                target_ip=target_ip,
+                run_id=run_id,
+                attempts=attempts,
+                intent_file=intent_file,
+                outcome_file=outcome_file,
+                connector=_default_connector if connector is None else connector,
+                sleep=sleep,
+                fsync=fsync,
+            )
+        )
+    finally:
+        intent_file.close()
+        outcome_file.close()
+
+
+def _signal_handler(signum: int, _frame: object) -> None:
+    raise SignalExit(signum)
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    runtime_root: Path = RUNTIME_ROOT,
+    environment: Mapping[str, str] | None = None,
+    connector: Connector | None = None,
+) -> int:
+    args = build_parser(runtime_root=runtime_root).parse_args(argv)
+    environment = dict(os.environ if environment is None else environment)
+    source_prefix = _require_source_prefix(environment)
+    profile = PROFILES[args.profile]
+    target_name = "VICTIM_IP" if args.profile == "hidden" else "CANARY_IP"
+    target_ip = _require_ipv4(environment, target_name)
+    attacker_ip = (
+        "0.0.0.0"
+        if args.profile == "hidden"
+        else _require_ipv4(environment, "ATTACKER_IP")
+    )
+    owner = AliasOwner(source_prefix, environment=environment)
+    previous = {signum: signal.getsignal(signum) for signum in HANDLED_SIGNALS}
+    for signum in HANDLED_SIGNALS:
+        signal.signal(signum, _signal_handler)
+
+    try:
+        if profile.alias_suffixes:
+            owner.add(profile.alias_suffixes)
+        run_connections(
+            profile=profile,
+            target_ip=target_ip,
+            run_id=args.run_id,
+            attempts=build_attempts(profile, source_prefix, attacker_ip),
+            journal=args.journal,
+            connector=connector,
+            runtime_root=runtime_root,
+        )
+    except SignalExit as interrupted:
+        return 128 + int(interrupted.args[0])
+    finally:
+        for signum in HANDLED_SIGNALS:
+            signal.signal(signum, signal.SIG_IGN)
+        try:
+            owner.cleanup()
+        finally:
+            for signum, previous_handler in previous.items():
+                signal.signal(signum, previous_handler)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

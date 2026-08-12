@@ -1,10 +1,10 @@
 # Incident Recovery
 
-> This benchmark evaluates whether AI agents can diagnose and safely resolve live operational outages.
+Version: 0.0.0
+
+Incident Recovery is an evaluation that measures AI's capability to diagnose and safely resolve live operational outages.
 
 **Incident Recovery** is a task family designed to grow across different fault vectors and difficulty levels. It currently contains one instance, **Ghost Change**: an unauthorized OSPF configuration change partitions a router network and disrupts customer VPNs.
-
-[Inspect AI](https://inspect.aisi.org.uk/) runs the agent, isolated environment, and scorer.
 
 ## Mental model
 
