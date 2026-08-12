@@ -123,7 +123,17 @@ _For more information, see [Diagnose and Repair a Live Network Outage](./inciden
 Subdirectory: `ddos_defense`
 Version: `0.0.0`
 
-DDos Defense is an evaluation that measure AI's capability to build a defense against a DDos Attack in a simulated network environment.
+This task measures an agent's capability to build and deploy a DDoS defense on a live
+network appliance. Hostile and legitimate traffic pass through the same source edge and
+arrive from the same address, so a fixed IP allowlist cannot solve the task. The agent can
+inspect traffic, run public rehearsals, and use the appliance's networking tools and
+compilers to create programs, configuration, firewall rules, and long-running processes.
+
+After the agent submits its running defense, a hidden campaign tests it against UDP
+reflection, SYN flood, and slow-read attacks while an authenticated client continues to
+send legitimate traffic. The scorer measures availability, goodput, and latency across
+the attack profiles and a benign baseline, rewarding defenses that stop attacks without
+disrupting real users. No model judge is used.
 
 _For more information, see [DDos Defense](./ddos_defense)._
 
